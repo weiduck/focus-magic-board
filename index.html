@@ -399,7 +399,12 @@
         <section id="mode-nback" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-pink-50 via-fuchsia-50 to-violet-100 border-4 border-white shadow-inner p-3 sm:p-5">
             <h2 id="nb-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」：跟上一張一樣就拍！</h2>
             <div class="flex-1 min-h-0 flex items-center justify-center">
-                <div id="nb-card" class="w-40 h-52 sm:w-56 sm:h-72 rounded-3xl bg-white border-8 border-violet-200 shadow-xl flex items-center justify-center text-8xl sm:text-9xl transition-colors">🃏</div>
+                <div id="nb-card" class="w-40 h-52 sm:w-56 sm:h-72" style="perspective:1200px">
+                    <div id="nb-inner" class="relative w-full h-full" style="transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.34,1.45,0.6,1)">
+                        <div class="absolute inset-0 rounded-3xl border-8 border-white shadow-xl flex items-center justify-center text-6xl sm:text-7xl" style="backface-visibility:hidden;-webkit-backface-visibility:hidden;background:repeating-linear-gradient(45deg,#8b5cf6 0 14px,#a78bfa 14px 28px)"><span class="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-white/90 flex items-center justify-center shadow-inner">⭐</span></div>
+                        <div id="nb-front" class="absolute inset-0 rounded-3xl bg-white border-8 border-violet-200 shadow-xl flex items-center justify-center text-8xl sm:text-9xl transition-colors" style="backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg)"></div>
+                    </div>
+                </div>
             </div>
             <div class="w-full flex items-center justify-center gap-6 text-sm sm:text-lg font-bold text-slate-600 mb-2">
                 <span>✅ 找到 <span id="nb-hit" class="font-num text-emerald-600">0</span></span>
@@ -2372,36 +2377,45 @@
             const seq = buildNbSeq();
             Object.assign(nbState, { running: true, seq, i: -1, hit: 0, fa: 0, responded: true, targets: seq.filter((_, i) => i >= cfg.n && seq[i] === seq[i - cfg.n]).length });
             setNbLabels(); updateDockPrimaryButton();
-            const card = document.getElementById('nb-card'), ins = document.getElementById('nb-instruction');
+            const front = document.getElementById('nb-front'), ins = document.getElementById('nb-instruction');
             ins.textContent = `👀 ${nbRuleText()}就拍「一樣！」`;
-            card.textContent = '🃏';
+            nbFlip(false);
             await sleepMs(1500); if (!alive()) return;
             for (let i = 0; i < NB_TOTAL; i++) {
+                front.className = front.className.replace(/border-(emerald|rose)-\d+/g, 'border-violet-200');
+                front.textContent = seq[i];
                 nbState.i = i; nbState.responded = false; setNbLabels();
-                card.className = card.className.replace(/border-(emerald|rose)-\d+/g, 'border-violet-200');
-                card.textContent = seq[i];
-                card.animate([{ transform: 'rotateY(90deg)' }, { transform: 'rotateY(0)' }], { duration: 220 });
+                nbFlip(true); playNbFlipSound();
                 await sleepMs(cfg.show); if (!alive()) return;
-                card.textContent = '';
-                await sleepMs(350); if (!alive()) return;
+                nbFlip(false);
+                await sleepMs(550); if (!alive()) return;
             }
             finishNback();
         }
+        function nbFlip(faceUp) {
+            document.getElementById('nb-inner').style.transform = faceUp ? 'rotateY(180deg)' : 'rotateY(0deg)';
+        }
+        let nbFlipSynth = null;
+        function playNbFlipSound() {
+            if (typeof Tone === 'undefined' || !soundEnabled || Tone.context.state !== 'running') return;
+            if (!nbFlipSynth) { nbFlipSynth = new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.002, decay: 0.08, sustain: 0 } }).toDestination(); nbFlipSynth.volume.value = -22; }
+            try { nbFlipSynth.triggerAttackRelease(0.06); } catch (e) {}
+        }
         function stopNback() {
             nbState.running = false; nbState.token++; nbState.i = -1;
-            document.getElementById('nb-card').textContent = '🃏';
+            nbFlip(false);
             renderNbIntro(); updateDockPrimaryButton();
         }
         function handleNbTap() {
             if (!nbState.running || nbState.i < 0 || nbState.responded) return;
             ensureAudio();
             nbState.responded = true;
-            const pad = document.getElementById('nb-pad'), card = document.getElementById('nb-card');
+            const pad = document.getElementById('nb-pad'), card = document.getElementById('nb-card'), front = document.getElementById('nb-front');
             if (nbIsTarget(nbState.i)) {
                 nbState.hit++;
                 playPositiveSound('E5');
                 flashPad(pad, 'bg-emerald-100 border-emerald-400');
-                card.className = card.className.replace('border-violet-200', 'border-emerald-400');
+                front.className = front.className.replace('border-violet-200', 'border-emerald-400');
             } else {
                 nbState.fa++;
                 playGentleNudge();
@@ -2412,7 +2426,7 @@
         function finishNback() {
             const { hit, fa, targets } = nbState;
             nbState.running = false; nbState.i = -1; updateDockPrimaryButton();
-            document.getElementById('nb-card').textContent = '🃏';
+            nbFlip(false);
             showResultCard('nb-result', {
                 emoji: '🃏', title: '20 張看完了！',
                 body: `找到 <strong class="font-num text-2xl text-emerald-600">${hit}</strong> / ${targets} 次一樣・拍錯 <strong class="font-num text-rose-500">${fa}</strong> 次`,
