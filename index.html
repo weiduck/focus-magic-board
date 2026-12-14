@@ -1700,7 +1700,7 @@
         const swState = {
             level: [1, 2, 3].includes(loadPref('swLevel', 1)) ? loadPref('swLevel', 1) : 1,
             running: false, accepting: false, correct: 0, tries: 0,
-            rule: 'sameColor', sinceSwitch: 0, switchAt: 4, card: null, clockEnd: 0, clockInt: null
+            rule: 'sameColor', sinceSwitch: 0, answers: [], card: null, clockEnd: 0, clockInt: null
         };
         const swBestKey = () => `swBest.${swState.level}`;
         function renderSwBest() { document.getElementById('sw-best').textContent = loadPref(swBestKey(), 0); }
@@ -1745,11 +1745,10 @@
             setSwClockLook(left);
             if (left <= 0) finishSwitch();
         }
-        const swNewSwitchAt = () => 3 + Math.floor(Math.random() * 4); // 3～6 張換一次規則
-        function startSwitch() {
+                function startSwitch() {
             hideResultCard('sw-result');
             const rules = SW_LEVELS[swState.level].rules;
-            Object.assign(swState, { running: true, correct: 0, tries: 0, sinceSwitch: 0, switchAt: swNewSwitchAt(),
+            Object.assign(swState, { running: true, correct: 0, tries: 0, sinceSwitch: 0, card: null, answers: [],
                 rule: rules[Math.floor(Math.random() * rules.length)] });
             document.getElementById('sw-correct').textContent = 0;
             renderSwRule(true);
@@ -1772,20 +1771,30 @@
         function nextSwCard() {
             if (!swState.running) return;
             const rules = SW_LEVELS[swState.level].rules;
-            if (swState.sinceSwitch >= swState.switchAt) {
+            // 規則不照節奏換：每張有 4 成機率換，同一規則最多連 4 張（第一張不換）
+            if (swState.card && (swState.sinceSwitch >= 4 || Math.random() < 0.4)) {
                 const others = rules.filter(r => r !== swState.rule);
                 swState.rule = others[Math.floor(Math.random() * others.length)];
-                swState.sinceSwitch = 0; swState.switchAt = swNewSwitchAt();
+                swState.sinceSwitch = 0;
                 renderSwRule(true);
                 playPositiveSound('A5');
                 showGlobalToast(`規則換了！現在：${SW_RULES[swState.rule].toast}`);
             }
             // 卡片顏色取自某個籃子、形狀取自某個籃子；七成是「衝突卡」（兩個來自不同籃子）
-            const n = SW_BIN.length;
-            const ci = Math.floor(Math.random() * n);
-            let si = ci;
-            if (Math.random() < 0.7) { si = Math.floor(Math.random() * (n - 1)); if (si >= ci) si++; }
-            const card = { color: SW_BIN[ci].color, shape: SW_BIN[si].shape };
+            // 不連出同一張卡；正確籃子不連續 3 次一樣，免得孩子猜位置
+            const n = SW_BIN.length, prev = swState.card, last = swState.answers;
+            let card;
+            for (let k = 0; k < 30; k++) {
+                const ci = Math.floor(Math.random() * n);
+                let si = ci;
+                if (Math.random() < 0.7) { si = Math.floor(Math.random() * (n - 1)); if (si >= ci) si++; }
+                card = { color: SW_BIN[ci].color, shape: SW_BIN[si].shape };
+                const same = prev && prev.color === card.color && prev.shape === card.shape;
+                const ans = swAnswer(card, swState.rule);
+                const streak = last.length >= 2 && last[last.length - 1] === ans && last[last.length - 2] === ans;
+                if (!same && !streak) break;
+            }
+            swState.answers = [...last.slice(-2), swAnswer(card, swState.rule)];
             swState.card = card;
             swState.sinceSwitch++;
             const el = document.getElementById('sw-card');
