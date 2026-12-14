@@ -123,38 +123,32 @@
                 <button id="home-card-gonogo" onclick="switchMode('gonogo')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-indigo-100 to-violet-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🎯</span>
                     <span class="text-lg sm:text-2xl font-black text-slate-800">停看聽捕手</span>
-                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">看到星星就點，看到炸彈要忍住</span>
-                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-indigo-700">抑制控制</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">看到星星就點，看到雲要忍住</span>
                 </button>
                 <button id="home-card-schulte" onclick="switchMode('schulte')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-sky-100 to-cyan-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🔢</span>
                     <span class="text-lg sm:text-2xl font-black text-slate-800">數字尋寶</span>
                     <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">照順序找出 1、2、3…</span>
-                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-sky-700">專注搜尋</span>
                 </button>
                 <button id="home-card-breathe" onclick="switchMode('breathe')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-teal-100 to-emerald-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🫧</span>
                     <span class="text-lg sm:text-2xl font-black text-slate-800">呼吸引導球</span>
                     <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">跟著球一起吸氣、吐氣</span>
-                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-teal-700">自我調節</span>
                 </button>
                 <button id="home-card-memory" onclick="switchMode('memory')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-emerald-100 to-lime-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🐸</span>
                     <span class="text-lg sm:text-2xl font-black text-slate-800">青蛙跳石頭</span>
                     <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">記住青蛙跳的路線，再跳一次</span>
-                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-emerald-700">工作記憶</span>
                 </button>
                 <button id="home-card-switch" onclick="switchMode('switch')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-amber-100 to-rose-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🔄</span>
                     <span class="text-lg sm:text-2xl font-black text-slate-800">變變分類</span>
                     <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">規則會變！看清楚再丟進籃子</span>
-                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-amber-700">認知彈性</span>
                 </button>
                 <button id="home-card-traffic" onclick="switchMode('traffic')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-lime-100 to-sky-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🚦</span>
                     <span class="text-lg sm:text-2xl font-black text-slate-800">紅綠燈烏龜</span>
                     <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">綠燈按住走，紅燈馬上放手</span>
-                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-lime-700">停止訊號</span>
                 </button>
             </div>
         </section>
@@ -172,7 +166,6 @@
                     <span class="text-rose-300 hidden sm:inline">☁️ 忍住雲</span>
                     <span class="w-px h-4 bg-white/25"></span>
                     <span>捕獲 <strong id="gng-score" class="font-num text-amber-300 text-lg">0</strong></span>
-                    <span>連續 <strong id="gng-combo" class="font-num text-emerald-300 text-lg">0</strong></span>
                     <span>⏱ <strong id="gng-timer" class="font-num text-sky-200 text-lg">45s</strong></span>
                 </div>
 
@@ -313,8 +306,6 @@
                     <div class="text-slate-500 text-xs sm:text-sm font-bold">最遠記住</div>
                     <div class="font-num font-bold text-2xl sm:text-3xl text-amber-600"><span id="mem-best">0</span> 步</div>
                 </div>
-                <div class="w-px h-10 md:w-full md:h-px bg-slate-200"></div>
-                <div id="mem-order-tag" class="px-3 py-1 rounded-full bg-white border-2 border-emerald-200 text-emerald-700 font-bold text-sm">➡️ 照順序跳</div>
             </div>
             <div class="flex flex-col items-center gap-3">
                 <h2 id="mem-instruction" class="text-2xl sm:text-3xl font-black text-emerald-900 text-center">按「開始」，看青蛙怎麼跳 🐸</h2>
@@ -328,16 +319,11 @@
              ========================================================= -->
         <section id="mode-switch" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-amber-50 via-rose-50 to-indigo-100 border-4 border-white shadow-inner p-3 sm:p-5">
             <div class="w-full flex items-center justify-between text-sm sm:text-base font-bold text-slate-600">
-                <span id="sw-count-wrap">第 <span id="sw-index" class="font-num">0</span>/<span id="sw-total" class="font-num">20</span> 張</span>
-                <span id="sw-clock-wrap" class="hidden px-3 py-1 rounded-2xl bg-white border-2 border-amber-300 text-amber-700 text-lg sm:text-2xl">⏱️ 剩 <span id="sw-clock" class="font-num">60</span> 秒</span>
-                <span id="sw-best-wrap" class="hidden">🏆 最高 <span id="sw-best" class="font-num text-amber-600">0</span></span>
-                <span>答對 <span id="sw-correct" class="font-num text-emerald-600">0</span></span>
+                <span id="sw-clock-wrap" class="px-3 py-1 rounded-2xl bg-white border-2 border-amber-300 text-amber-700 text-lg sm:text-2xl">⏱️ <span id="sw-clock" class="font-num">60</span> 秒</span>
+                <span>答對 <span id="sw-correct" class="font-num text-emerald-600 text-lg sm:text-2xl">0</span>　🏆 最高 <span id="sw-best" class="font-num text-amber-600">0</span></span>
             </div>
             <div id="sw-rule" class="px-8 py-3 rounded-3xl bg-white border-4 border-slate-200 text-3xl sm:text-5xl font-black text-slate-700 shadow-md">按「開始」</div>
-            <div class="flex flex-col items-center gap-2">
-                <div id="sw-card" class="w-36 h-36 sm:w-48 sm:h-48 rounded-3xl bg-white border-4 border-slate-200 shadow-xl flex items-center justify-center text-8xl sm:text-9xl leading-none">❔</div>
-                <div id="sw-timebar-wrap" class="invisible w-48 sm:w-60 h-3 rounded-full bg-slate-200 overflow-hidden"><div id="sw-timebar" class="h-full rounded-full" style="width:0%"></div></div>
-            </div>
+            <div id="sw-card" class="w-36 h-36 sm:w-48 sm:h-48 rounded-3xl bg-white border-4 border-slate-200 shadow-xl flex items-center justify-center text-8xl sm:text-9xl leading-none">❔</div>
             <div id="sw-bins" class="w-full grid grid-cols-2 gap-4 sm:gap-8"></div>
             <div id="sw-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
         </section>
@@ -361,7 +347,6 @@
             </div>
             <div class="w-full flex items-center justify-between text-sm sm:text-base font-bold text-slate-600 px-1">
                 <span>🛑 紅燈停住 <span id="tr-stops" class="font-num text-emerald-600">0</span> 次</span>
-                <span>⏱ <span id="tr-time" class="font-num">0.0</span>s</span>
                 <span>😮 闖紅燈 <span id="tr-runs" class="font-num text-rose-500">0</span> 次</span>
             </div>
             <div id="tr-pad" class="w-full max-w-2xl h-32 sm:h-40 rounded-3xl bg-white border-4 border-slate-200 shadow-md flex items-center justify-center text-2xl sm:text-3xl font-black text-slate-400 cursor-pointer select-none" style="touch-action:none">👆 按「開始」</div>
@@ -421,73 +406,33 @@
 
             <!-- 模式二設定：方格大小與提示 -->
             <div id="setting-group-schulte" class="hidden space-y-3">
-                <div class="text-sm font-bold text-slate-500">🔢 數字尋寶陣：方格大小</div>
+                <div class="text-sm font-bold text-slate-500">🔢 數字尋寶：方格大小</div>
                 <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
                     <button onclick="initSchulte(3)" id="grid-btn-3" class="py-2 rounded-xl bg-white text-indigo-600 shadow-sm">3×3 基礎</button>
                     <button onclick="initSchulte(4)" id="grid-btn-4" class="py-2 rounded-xl text-slate-500">4×4 進階</button>
                     <button onclick="initSchulte(5)" id="grid-btn-5" class="py-2 rounded-xl text-slate-500">5×5 挑戰</button>
                 </div>
-                <button id="btn-schulte-hint" onclick="toggleSchulteHint()" class="btn-tactile w-full py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-800 font-bold text-sm">
-                    💡 6秒溫和提示：開
-                </button>
+                <div class="text-xs text-slate-500 px-1">卡住 6 秒，下一個數字會輕輕閃一下。</div>
             </div>
 
             <!-- 模式三設定：呼吸模式 -->
             <div id="setting-group-breathe" class="hidden space-y-2">
-                <div class="text-sm font-bold text-slate-500">🫧 呼吸引導球：互動方式</div>
-                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setBreatheMode('touch')" id="breathe-mode-touch" class="py-2 rounded-xl bg-white text-teal-600 shadow-sm">👆 單點長按</button>
-                    <button onclick="setBreatheMode('auto')" id="breathe-mode-auto" class="py-2 rounded-xl text-slate-500">🌊 全班自動</button>
+                <div class="text-sm font-bold text-slate-500">🫧 呼吸引導球：一口氣幾秒</div>
+                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
+                    <span class="font-bold text-teal-700">吸氣、吐氣各</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="stepBreatheSec('inhale',-1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">−</button>
+                        <span class="font-num font-bold text-xl w-16 text-center"><span id="sec-inhale">4</span> 秒</span>
+                        <button onclick="stepBreatheSec('inhale',1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">＋</button>
+                    </div>
                 </div>
-                <div class="text-sm font-bold text-slate-500 pt-2">⏱️ 呼吸秒數</div>
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
-                        <span class="font-bold text-teal-700">😌 吸氣</span>
-                        <div class="flex items-center gap-2">
-                            <button onclick="stepBreatheSec('inhale',-1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">−</button>
-                            <span class="font-num font-bold text-xl w-16 text-center"><span id="sec-inhale">4</span> 秒</span>
-                            <button onclick="stepBreatheSec('inhale',1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">＋</button>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
-                        <span class="font-bold text-violet-700">✨ 停留 <span class="text-xs text-slate-400">（全班自動）</span></span>
-                        <div class="flex items-center gap-2">
-                            <button onclick="stepBreatheSec('hold',-1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">−</button>
-                            <span class="font-num font-bold text-xl w-16 text-center"><span id="sec-hold">2</span> 秒</span>
-                            <button onclick="stepBreatheSec('hold',1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">＋</button>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
-                        <span class="font-bold text-indigo-700">🌬️ 吐氣</span>
-                        <div class="flex items-center gap-2">
-                            <button onclick="stepBreatheSec('exhale',-1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">−</button>
-                            <span class="font-num font-bold text-xl w-16 text-center"><span id="sec-exhale">4</span> 秒</span>
-                            <button onclick="stepBreatheSec('exhale',1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">＋</button>
-                        </div>
-                    </div>
-                    <div class="text-xs text-slate-400">吸氣、吐氣 2～10 秒；停留 0～6 秒。設定會記在這台裝置上。</div>
-                </div>
+                <div class="text-xs text-slate-400 px-1">2～10 秒，記在這台裝置。</div>
             </div>
 
             <!-- 模式四設定 -->
             <div id="setting-group-memory" class="hidden space-y-2">
-                <div class="text-sm font-bold text-slate-500">🐸 青蛙跳石頭：從幾步開始</div>
-                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setMemStart(2)" id="mem-start-2" class="py-2 rounded-xl">2 步</button>
-                    <button onclick="setMemStart(3)" id="mem-start-3" class="py-2 rounded-xl">3 步</button>
-                    <button onclick="setMemStart(4)" id="mem-start-4" class="py-2 rounded-xl">4 步</button>
-                </div>
-                <div class="text-sm font-bold text-slate-500 pt-1">跳的順序</div>
-                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setMemOrder('forward')" id="mem-order-forward" class="py-2 rounded-xl">➡️ 照順序</button>
-                    <button onclick="setMemOrder('backward')" id="mem-order-backward" class="py-2 rounded-xl">⬅️ 倒著跳（進階）</button>
-                </div>
-                <div class="text-sm font-bold text-slate-500 pt-1">青蛙跳的速度</div>
-                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setMemSpeed('slow')" id="mem-speed-slow" class="py-2 rounded-xl">🐢 慢</button>
-                    <button onclick="setMemSpeed('medium')" id="mem-speed-medium" class="py-2 rounded-xl">標準</button>
-                    <button onclick="setMemSpeed('fast')" id="mem-speed-fast" class="py-2 rounded-xl">⚡ 快</button>
-                </div>
+                <div class="text-sm font-bold text-slate-500">🐸 青蛙跳石頭</div>
+                <div class="text-xs text-slate-500 px-1">不用設定：從 2 步開始，答對自動多一步，同樣長度錯 2 次結束。</div>
             </div>
 
             <!-- 模式五設定 -->
@@ -499,52 +444,18 @@
                     <button onclick="setSwitchLevel(3)" id="sw-level-3" class="py-2 rounded-xl">挑戰</button>
                 </div>
                 <div id="sw-level-desc" class="text-xs text-slate-500 px-1"></div>
-                <div class="text-sm font-bold text-slate-500 pt-1">籃子（選項）數量</div>
-                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setSwitchBins(2)" id="sw-bins-2" class="py-2 rounded-xl">2 個籃子</button>
-                    <button onclick="setSwitchBins(4)" id="sw-bins-4" class="py-2 rounded-xl">4 個籃子</button>
-                </div>
-                <div class="text-sm font-bold text-slate-500 pt-1">玩法</div>
-                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setSwitchPlay('count')" id="sw-play-count" class="py-2 rounded-xl">固定張數</button>
-                    <button onclick="setSwitchPlay('timed')" id="sw-play-timed" class="py-2 rounded-xl">⏱️ 計時挑戰</button>
-                </div>
-                <div id="sw-timed-row" class="space-y-2">
-                    <div class="text-xs text-slate-500 px-1">計時挑戰：時間內答對越多越好，答錯會停一下看正確答案；每台白板分開記最高紀錄。</div>
-                    <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                        <button onclick="setSwitchSec(30)" id="sw-sec-30" class="py-2 rounded-xl">30 秒</button>
-                        <button onclick="setSwitchSec(60)" id="sw-sec-60" class="py-2 rounded-xl">60 秒</button>
-                        <button onclick="setSwitchSec(90)" id="sw-sec-90" class="py-2 rounded-xl">90 秒</button>
-                    </div>
-                    <button onclick="resetSwitchBest()" class="w-full py-2 rounded-xl bg-white border border-slate-200 text-slate-500 text-sm font-bold">清除這個設定的最高紀錄</button>
-                </div>
-                <div class="text-sm font-bold text-slate-500 pt-1">規則多久換一次</div>
-                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setSwitchEvery(6)" id="sw-every-6" class="py-2 rounded-xl">每 6 張</button>
-                    <button onclick="setSwitchEvery(3)" id="sw-every-3" class="py-2 rounded-xl">每 3 張</button>
-                    <button onclick="setSwitchEvery(0)" id="sw-every-0" class="py-2 rounded-xl">隨機</button>
-                </div>
-                <div id="sw-total-label" class="text-sm font-bold text-slate-500 pt-1">一局幾張</div>
-                <div id="sw-total-row" class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setSwitchTotal(10)" id="sw-total-10" class="py-2 rounded-xl">10 張</button>
-                    <button onclick="setSwitchTotal(20)" id="sw-total-20" class="py-2 rounded-xl">20 張</button>
-                    <button onclick="setSwitchTotal(30)" id="sw-total-30" class="py-2 rounded-xl">30 張</button>
-                </div>
+                <div class="text-xs text-slate-400 px-1">一局 60 秒，答對越多越好；每個難度各記一個最高紀錄（記在這台裝置）。</div>
             </div>
 
             <!-- 模式六設定 -->
             <div id="setting-group-traffic" class="hidden space-y-2">
-                <div class="text-sm font-bold text-slate-500">🚦 紅綠燈烏龜：黃燈提醒</div>
-                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setTrafficYellow(true)" id="tr-yellow-on" class="py-2 rounded-xl">🟡 有黃燈</button>
-                    <button onclick="setTrafficYellow(false)" id="tr-yellow-off" class="py-2 rounded-xl">⚡ 沒黃燈（挑戰）</button>
-                </div>
-                <div class="text-sm font-bold text-slate-500 pt-1">變燈速度</div>
+                <div class="text-sm font-bold text-slate-500">🚦 紅綠燈烏龜：難度</div>
                 <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setTrafficSpeed('slow')" id="tr-speed-slow" class="py-2 rounded-xl">慢</button>
-                    <button onclick="setTrafficSpeed('medium')" id="tr-speed-medium" class="py-2 rounded-xl">標準</button>
-                    <button onclick="setTrafficSpeed('fast')" id="tr-speed-fast" class="py-2 rounded-xl">快</button>
+                    <button onclick="setTrafficLevel('slow')" id="tr-level-slow" class="py-2 rounded-xl">簡單</button>
+                    <button onclick="setTrafficLevel('medium')" id="tr-level-medium" class="py-2 rounded-xl">標準</button>
+                    <button onclick="setTrafficLevel('fast')" id="tr-level-fast" class="py-2 rounded-xl">挑戰</button>
                 </div>
+                <div class="text-xs text-slate-500 px-1">簡單：變燈慢、有黃燈。標準：變燈正常、有黃燈。挑戰：變燈快、沒有黃燈。</div>
             </div>
 
             <!-- 通用白板控制 -->
@@ -677,7 +588,7 @@
             const btn = document.getElementById('dock-primary-btn');
             if (!btn) return;
             btn.classList.remove('invisible');
-            if (currentMode === 'home') {
+            if (currentMode === 'home' || currentMode === 'breathe') {
                 btn.classList.add('invisible');
                 return;
             }
@@ -689,9 +600,6 @@
             } else if (currentMode === 'schulte') {
                 btn.textContent = '🔄 重新洗牌';
                 btn.className = 'btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base whitespace-nowrap';
-            } else if (currentMode === 'breathe') {
-                btn.textContent = breatheState.mode === 'touch' ? '🌊 切換全班呼吸' : '👆 切換單點長按';
-                btn.className = 'btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm sm:text-base whitespace-nowrap';
             } else {
                 const running = { memory: memState.running, switch: swState.running, traffic: trState.running }[currentMode];
                 btn.textContent = running ? '⏹ 結束本次' : '▶ 開始挑戰';
@@ -704,8 +612,6 @@
                 toggleGoNoGoGame();
             } else if (currentMode === 'schulte') {
                 initSchulte(schulteState.size);
-            } else if (currentMode === 'breathe') {
-                setBreatheMode(breatheState.mode === 'touch' ? 'auto' : 'touch');
             } else if (currentMode === 'memory') {
                 memState.running ? stopMemory() : startMemory();
             } else if (currentMode === 'switch') {
@@ -776,7 +682,6 @@
                 stopGoNoGoGame(false);
             }
             if (mode !== 'breathe') {
-                stopBreatheAuto();
                 resetBreatheTouch();
             }
             if (mode !== 'memory' && memState.running) stopMemory();
@@ -813,8 +718,6 @@
                 resizeGoNoGoCanvas();
             } else if (mode === 'schulte' && !schulteState.initialized) {
                 initSchulte(3);
-            } else if (mode === 'breathe') {
-                if (breatheState.mode === 'auto') startBreatheAuto();
             }
 
             updateDockPrimaryButton();
@@ -922,7 +825,6 @@
             gngState.lastTime = performance.now();
 
             document.getElementById('gng-score').textContent = '0';
-            document.getElementById('gng-combo').textContent = '0';
             document.getElementById('gng-timer').textContent = '45s';
             document.getElementById('gng-overlay').classList.add('hidden');
             updateDockPrimaryButton();
@@ -1128,7 +1030,6 @@
                         gngState.score++;
                         gngState.combo++;
                         document.getElementById('gng-score').textContent = gngState.score;
-                        document.getElementById('gng-combo').textContent = gngState.combo;
 
                         const scaleNotes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
                         playPositiveSound(scaleNotes[gngState.combo % scaleNotes.length]);
@@ -1141,7 +1042,6 @@
                         // 點到瞌睡雲（溫和提醒，不嚴厲懲罰）
                         gngState.mistakes++;
                         gngState.combo = 0;
-                        document.getElementById('gng-combo').textContent = '0';
                         playGentleNudge();
                         createParticles(item.x, item.y, '#CBD5E1', 10);
                         showGoNoGoToast('☁️ 噓～那是瞌睡雲，讓它繼續睡覺喔！', false);
@@ -1255,21 +1155,6 @@
             'bg-violet-50 border-violet-200 text-violet-900',
             'bg-rose-50 border-rose-200 text-rose-900'
         ];
-
-        function toggleSchulteHint() {
-            schulteState.hintEnabled = !schulteState.hintEnabled;
-            const btn = document.getElementById('btn-schulte-hint');
-            if (schulteState.hintEnabled) {
-                btn.textContent = '💡 6秒溫和提示：開';
-                btn.className = 'btn-tactile w-full py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-800 font-bold text-sm';
-                scheduleSchulteHint();
-            } else {
-                btn.textContent = '💡 6秒溫和提示：關';
-                btn.className = 'btn-tactile w-full py-2.5 rounded-2xl bg-slate-100 border-2 border-slate-200 text-slate-500 font-bold text-sm';
-                clearTimeout(schulteState.hintTimeout);
-                document.querySelectorAll('.animate-hint').forEach(el => el.classList.remove('animate-hint'));
-            }
-        }
 
         function scheduleSchulteHint() {
             clearTimeout(schulteState.hintTimeout);
@@ -1415,6 +1300,7 @@
                 if (saved[k] !== undefined && Number.isFinite(v)) breatheSec[k] = Math.min(BREATHE_LIMITS[k][1], Math.max(BREATHE_LIMITS[k][0], Math.round(v)));
             }
         } catch (e) {}
+        breatheSec.exhale = breatheSec.inhale; breatheSec.hold = 0;  // 吸吐一樣長，沒有停留
 
         function renderBreatheSec() {
             for (const k in breatheSec) {
@@ -1426,6 +1312,7 @@
         function stepBreatheSec(key, delta) {
             const [lo, hi] = BREATHE_LIMITS[key];
             breatheSec[key] = Math.min(hi, Math.max(lo, breatheSec[key] + delta));
+            breatheSec.exhale = breatheSec.inhale; breatheSec.hold = 0;
             try { localStorage.setItem('focusBoard.breatheSec', JSON.stringify(breatheSec)); } catch (e) {}
             renderBreatheSec();
             breatheState.autoTimer = 0;
@@ -1436,28 +1323,6 @@
         const orbTarget = document.getElementById('breathe-orb-target');
         const ring1 = document.getElementById('breathe-ring-1');
         const ring2 = document.getElementById('breathe-ring-2');
-
-        function setBreatheMode(mode) {
-            ensureAudio();
-            playPositiveSound('E5');
-            breatheState.mode = mode;
-
-            const btnTouch = document.getElementById('breathe-mode-touch');
-            const btnAuto = document.getElementById('breathe-mode-auto');
-
-            if (mode === 'touch') {
-                btnTouch.className = 'py-2 rounded-xl bg-white text-teal-600 shadow-sm';
-                btnAuto.className = 'py-2 rounded-xl text-slate-500';
-                stopBreatheAuto();
-                resetBreatheTouch();
-            } else {
-                btnAuto.className = 'py-2 rounded-xl bg-white text-teal-600 shadow-sm';
-                btnTouch.className = 'py-2 rounded-xl text-slate-500';
-                resetBreatheTouch();
-                startBreatheAuto();
-            }
-            updateDockPrimaryButton();
-        }
 
         function updateBreatheVisuals(scale, emoji, label, inst, sub, gradientClass) {
             orbEl.style.transform = `scale(${scale})`;
@@ -1613,67 +1478,6 @@
             }
         }
 
-        // 自動全班呼吸引導（吸氣 -> 停留 -> 吐氣，秒數由老師設定）
-        let autoBreatheActive = false;
-        function startBreatheAuto() {
-            autoBreatheActive = true;
-            breatheState.autoTimer = 0;
-            breatheState.lastTick = performance.now();
-            requestAnimationFrame(runAutoBreatheLoop);
-        }
-
-        function stopBreatheAuto() {
-            autoBreatheActive = false;
-        }
-
-        function runAutoBreatheLoop(now) {
-            if (!autoBreatheActive || currentMode !== 'breathe') return;
-            const dt = Math.min((now - breatheState.lastTick) / 1000, 0.1);
-            breatheState.lastTick = now;
-
-            const A = breatheSec.inhale, H = breatheSec.hold, E = breatheSec.exhale;
-            const cycle = A + H + E;
-            const prevTimer = breatheState.autoTimer;
-            breatheState.autoTimer = (breatheState.autoTimer + dt) % cycle;
-            const t = breatheState.autoTimer;
-
-            if (t < A) {
-                if (prevTimer >= A || prevTimer === 0) playPositiveSound('C5');
-                const p = t / A;
-                updateBreatheVisuals(
-                    1 + p * 0.55, '😌', `吸氣 ${Math.ceil(A - t)}`,
-                    '全班一起：用鼻子慢慢吸氣',
-                    '跟著魔法球一起變大～',
-                    'bg-gradient-to-tr from-teal-400 via-emerald-300 to-sky-300'
-                );
-            } else if (t < A + H) {
-                if (prevTimer < A) playPositiveSound('G5');
-                updateBreatheVisuals(
-                    1.55, '✨', `停留 ${Math.ceil(A + H - t)}`,
-                    '輕輕停住，感受身體很平靜',
-                    '肩膀放輕鬆喔～',
-                    'bg-gradient-to-tr from-violet-400 via-indigo-400 to-sky-300'
-                );
-            } else {
-                if (prevTimer < A + H) playPositiveSound('E5');
-                const p = 1 - (t - A - H) / E;
-                updateBreatheVisuals(
-                    1 + p * 0.55, '🌬️', `吐氣 ${Math.ceil(cycle - t)}`,
-                    '用嘴巴慢慢把氣吐出來',
-                    '把煩躁通通吹走囉～',
-                    'bg-gradient-to-tr from-sky-400 via-indigo-300 to-teal-300'
-                );
-            }
-
-            // 每完成一個循環記一次
-            if (prevTimer > t && prevTimer > cycle - 1) {
-                recordBreathSuccess();
-            }
-
-            requestAnimationFrame(runAutoBreatheLoop);
-        }
-
-
         /* =====================================================================
            4b. 新遊戲共用：選項按鈕外觀、結果卡、本機設定
            ===================================================================== */
@@ -1715,9 +1519,7 @@
            4c. 模式四：青蛙跳石頭（Corsi 空間記憶）
            ===================================================================== */
         const memState = {
-            start: loadPref('memStart', 2),
-            order: loadPref('memOrder', 'forward'),
-            speed: loadPref('memSpeed', 'medium'), frogAt: null,
+            start: 2, order: 'forward', speed: 'slow', frogAt: null,
             running: false, accepting: false,
             len: 2, seq: [], input: 0, fails: 0, best: 0, token: 0
         };
@@ -1737,11 +1539,6 @@
         function memPad(i) { return document.querySelectorAll('#mem-grid .mem-pad')[i]; }
         // 青蛙真的在石頭之間跳（拋物線），比較容易記住路線
         const MEM_SPEED = { slow: { hop: 850, dwell: 650 }, medium: { hop: 600, dwell: 450 }, fast: { hop: 400, dwell: 250 } };
-        function setMemSpeed(sp) {
-            memState.speed = sp; savePref('memSpeed', sp);
-            markOption('mem-speed-', ['slow', 'medium', 'fast'], sp);
-            playPositiveSound('E5');
-        }
         function memFrog() {
             let f = document.getElementById('mem-frog');
             if (!f) {
@@ -1796,19 +1593,6 @@
         function updateMemLabels() {
             document.getElementById('mem-len').textContent = memState.len;
             document.getElementById('mem-best').textContent = memState.best;
-            document.getElementById('mem-order-tag').textContent = memState.order === 'forward' ? '➡️ 照順序跳' : '⬅️ 倒著跳';
-        }
-        function setMemStart(n) {
-            memState.start = n; savePref('memStart', n);
-            markOption('mem-start-', [2, 3, 4], n);
-            if (!memState.running) { memState.len = n; updateMemLabels(); }
-            playPositiveSound('E5');
-        }
-        function setMemOrder(o) {
-            memState.order = o; savePref('memOrder', o);
-            markOption('mem-order-', ['forward', 'backward'], o);
-            updateMemLabels();
-            playPositiveSound('E5');
         }
         function startMemory() {
             hideResultCard('mem-result');
@@ -1906,33 +1690,22 @@
             diffShape: { label: '≠ 不同形狀', cls: 'bg-white border-amber-500 text-amber-700 border-dashed', toast: '不同形狀' }
         };
         const SW_LEVELS = {
-            1: { rules: ['sameColor', 'sameShape'], limit: 0, desc: '基礎：只有「相同顏色」「相同形狀」，不限時間。' },
-            2: { rules: ['sameColor', 'sameShape', 'diffColor', 'diffShape'], limit: 0, desc: '進階：再加「不同顏色」「不同形狀」，四種規則輪流，不限時間。' },
-            3: { rules: ['sameColor', 'sameShape', 'diffColor', 'diffShape'], limit: 4000, desc: '挑戰：四種規則，每張要在 4 秒內丟進籃子。' }
+            1: { rules: ['sameColor', 'sameShape'], bins: 2, desc: '基礎：2 個籃子，只看「相同顏色」「相同形狀」。' },
+            2: { rules: ['sameColor', 'sameShape', 'diffColor', 'diffShape'], bins: 2, desc: '進階：2 個籃子，再加「不同顏色」「不同形狀」。' },
+            3: { rules: ['sameColor', 'sameShape'], bins: 4, desc: '挑戰：4 個籃子（多了綠色三角、紫色圓形），看「相同顏色」「相同形狀」。' }
         };
+        const SW_SEC = 60;
         const swState = {
-            level: loadPref('swLevel', 1), bins: loadPref('swBins', 2), play: loadPref('swPlay', 'count'), sec: loadPref('swSec', 60), clockEnd: 0, clockInt: null, tries: 0, every: loadPref('swEvery', 6), total: loadPref('swTotal', 20),
-            running: false, accepting: false, index: 0, correct: 0, rule: 'sameColor', sinceSwitch: 0, card: null,
-            timer: null, cardShownAt: 0, timerRaf: null
+            level: [1, 2, 3].includes(loadPref('swLevel', 1)) ? loadPref('swLevel', 1) : 1,
+            running: false, accepting: false, correct: 0, tries: 0,
+            rule: 'sameColor', sinceSwitch: 0, switchAt: 4, card: null, clockEnd: 0, clockInt: null
         };
-
-        // 4 個籃子時「不同」規則會有 3 個籃子都對，所以只用「相同」規則
-        function swRules() {
-            const r = SW_LEVELS[swState.level].rules;
-            return swState.bins === 4 ? r.filter(x => x.startsWith('same')) : r;
-        }
-        function renderSwLevelDesc() {
-            let d = SW_LEVELS[swState.level].desc;
-            if (swState.bins === 4) d = {
-                1: '基礎＋4 個籃子：「相同顏色」「相同形狀」，不限時間，要在 4 個選項裡找。',
-                2: '進階＋4 個籃子：「相同顏色」「相同形狀」，不限時間。（4 個籃子不出「不同」規則，因為會有 3 個籃子都對。）',
-                3: '挑戰＋4 個籃子：「相同顏色」「相同形狀」，每張要在 4 秒內丟進籃子。（4 個籃子不出「不同」規則。）'
-            }[swState.level];
-            document.getElementById('sw-level-desc').textContent = d;
-        }
+        const swBestKey = () => `swBest.${swState.level}`;
+        function renderSwBest() { document.getElementById('sw-best').textContent = loadPref(swBestKey(), 0); }
+        function renderSwLevelDesc() { document.getElementById('sw-level-desc').textContent = SW_LEVELS[swState.level].desc; }
         function renderSwBins() {
-            SW_BIN = SW_BINS_ALL.slice(0, swState.bins);
-            const four = swState.bins === 4;
+            SW_BIN = SW_BINS_ALL.slice(0, SW_LEVELS[swState.level].bins);
+            const four = SW_BIN.length === 4;
             const wrap = document.getElementById('sw-bins');
             wrap.className = `w-full grid ${four ? 'grid-cols-4 gap-2 sm:gap-4' : 'grid-cols-2 gap-4 sm:gap-8'}`;
             wrap.innerHTML = SW_BIN.map((b, i) => `
@@ -1941,66 +1714,11 @@
                     <span class="text-slate-400 font-bold text-sm mt-1">${SW_COLOR_NAME[b.color]}${SW_SHAPE_NAME[b.shape]}籃</span>
                 </button>`).join('');
         }
-        function setSwitchBins(n) {
-            if (swState.running) stopSwitch();
-            swState.bins = n; savePref('swBins', n);
-            markOption('sw-bins-', [2, 4], n);
-            renderSwBins(); renderSwLevelDesc(); renderSwPlay();
-            playPositiveSound('E5');
-        }
-        function swBestKey() { return `swBest.${swState.sec}.${swState.bins}.${swState.level}`; }
-        function renderSwPlay() {
-            const timed = swState.play === 'timed';
-            markOption('sw-play-', ['count', 'timed'], swState.play);
-            markOption('sw-sec-', [30, 60, 90], swState.sec);
-            document.getElementById('sw-timed-row').classList.toggle('hidden', !timed);
-            document.getElementById('sw-total-label').classList.toggle('hidden', timed);
-            document.getElementById('sw-total-row').classList.toggle('hidden', timed);
-            document.getElementById('sw-count-wrap').classList.toggle('hidden', timed);
-            document.getElementById('sw-clock-wrap').classList.toggle('hidden', !timed);
-            document.getElementById('sw-best-wrap').classList.toggle('hidden', !timed);
-            if (!swState.running) document.getElementById('sw-clock').textContent = swState.sec;
-            document.getElementById('sw-best').textContent = loadPref(swBestKey(), 0);
-        }
-        function setSwitchPlay(m) {
-            if (swState.running) stopSwitch();
-            swState.play = m; savePref('swPlay', m);
-            renderSwPlay();
-        }
-        function setSwitchSec(n) {
-            if (swState.running) stopSwitch();
-            swState.sec = n; savePref('swSec', n);
-            renderSwPlay();
-        }
-        function resetSwitchBest() {
-            try { localStorage.removeItem('focusBoard.' + swBestKey()); } catch (e) {}
-            renderSwPlay();
-            showGlobalToast('這個設定的最高紀錄清除了');
-        }
-        function clearSwClock() { clearInterval(swState.clockInt); swState.clockInt = null; }
-        function tickSwClock() {
-            const left = Math.max(0, Math.ceil((swState.clockEnd - performance.now()) / 1000));
-            const el = document.getElementById('sw-clock');
-            el.textContent = left;
-            document.getElementById('sw-clock-wrap').className = 'px-3 py-1 rounded-2xl bg-white border-2 text-lg sm:text-2xl ' +
-                (left <= 10 ? 'border-rose-400 text-rose-600 animate-pulse' : 'border-amber-300 text-amber-700');
-            if (left <= 0) finishSwitch();
-        }
         function setSwitchLevel(n) {
+            if (swState.running) stopSwitch();
             swState.level = n; savePref('swLevel', n);
             markOption('sw-level-', [1, 2, 3], n);
-            renderSwLevelDesc(); renderSwPlay();
-            playPositiveSound('E5');
-        }
-        function setSwitchEvery(n) {
-            swState.every = n; savePref('swEvery', n);
-            markOption('sw-every-', [6, 3, 0], n);
-            playPositiveSound('E5');
-        }
-        function setSwitchTotal(n) {
-            swState.total = n; savePref('swTotal', n);
-            markOption('sw-total-', [10, 20, 30], n);
-            if (!swState.running) document.getElementById('sw-total').textContent = n;
+            renderSwBins(); renderSwLevelDesc(); renderSwBest();
             playPositiveSound('E5');
         }
         function renderSwRule(animate) {
@@ -2012,95 +1730,71 @@
         }
         function swAnswer(card, rule) {
             const attr = rule.endsWith('Color') ? 'color' : 'shape';
-            const same = rule.startsWith('same');
             const matchIdx = SW_BIN.findIndex(b => b[attr] === card[attr]);
-            return same ? matchIdx : 1 - matchIdx; // 「不同」只在 2 個籃子時出現
+            return rule.startsWith('same') ? matchIdx : 1 - matchIdx; // 「不同」只在 2 個籃子時出現
         }
-        function clearSwTimer() {
-            clearTimeout(swState.timer); swState.timer = null;
-            cancelAnimationFrame(swState.timerRaf);
-            const bar = document.getElementById('sw-timebar');
-            if (bar) bar.style.width = '0%';
+        function setSwClockLook(left) {
+            document.getElementById('sw-clock').textContent = left;
+            document.getElementById('sw-clock-wrap').className = 'px-3 py-1 rounded-2xl bg-white border-2 text-lg sm:text-2xl ' +
+                (swState.running && left <= 10 ? 'border-rose-400 text-rose-600 animate-pulse' : 'border-amber-300 text-amber-700');
         }
-        function runSwTimebar() {
-            const lim = SW_LEVELS[swState.level].limit;
-            const bar = document.getElementById('sw-timebar');
-            if (!lim || !swState.accepting) return;
-            const left = Math.max(0, 1 - (performance.now() - swState.cardShownAt) / lim);
-            bar.style.width = `${left * 100}%`;
-            bar.style.backgroundColor = left > 0.35 ? '#10b981' : '#f59e0b';
-            swState.timerRaf = requestAnimationFrame(runSwTimebar);
+        function tickSwClock() {
+            const left = Math.max(0, Math.ceil((swState.clockEnd - performance.now()) / 1000));
+            setSwClockLook(left);
+            if (left <= 0) finishSwitch();
         }
+        const swNewSwitchAt = () => 3 + Math.floor(Math.random() * 4); // 3～6 張換一次規則
         function startSwitch() {
             hideResultCard('sw-result');
-            const rules = swRules();
-            Object.assign(swState, { running: true, index: 0, correct: 0, tries: 0, rule: rules[Math.floor(Math.random() * rules.length)], sinceSwitch: 0 });
-            clearSwClock();
-            if (swState.play === 'timed') {
-                renderSwPlay();
-                swState.clockEnd = performance.now() + swState.sec * 1000;
-                swState.clockInt = setInterval(tickSwClock, 200);
-                tickSwClock();
-            }
-            document.getElementById('sw-total').textContent = swState.total;
+            const rules = SW_LEVELS[swState.level].rules;
+            Object.assign(swState, { running: true, correct: 0, tries: 0, sinceSwitch: 0, switchAt: swNewSwitchAt(),
+                rule: rules[Math.floor(Math.random() * rules.length)] });
             document.getElementById('sw-correct').textContent = 0;
-            document.getElementById('sw-timebar-wrap').classList.toggle('invisible', !SW_LEVELS[swState.level].limit);
             renderSwRule(true);
             updateDockPrimaryButton();
+            clearInterval(swState.clockInt);
+            swState.clockEnd = performance.now() + SW_SEC * 1000;
+            swState.clockInt = setInterval(tickSwClock, 200);
+            tickSwClock();
             nextSwCard();
         }
         function stopSwitch() {
-            clearSwTimer(); clearSwClock();
-            renderSwPlay();
-            document.getElementById('sw-clock-wrap').className = swState.play === 'timed' ? 'px-3 py-1 rounded-2xl bg-white border-2 border-amber-300 text-amber-700 text-lg sm:text-2xl' : 'hidden';
+            clearInterval(swState.clockInt);
             swState.running = false; swState.accepting = false;
             document.getElementById('sw-rule').textContent = '按「開始」';
             document.getElementById('sw-rule').className = 'px-8 py-3 rounded-3xl bg-white border-4 border-slate-200 text-3xl sm:text-5xl font-black text-slate-700 shadow-md';
             document.getElementById('sw-card').innerHTML = '❔';
+            setSwClockLook(SW_SEC);
             updateDockPrimaryButton();
         }
         function nextSwCard() {
             if (!swState.running) return;
-            if (swState.play !== 'timed' && swState.index >= swState.total) return finishSwitch();
-            const rules = swRules();
-            const shouldSwitch = swState.index > 0 && (swState.every > 0
-                ? swState.sinceSwitch >= swState.every
-                : (swState.sinceSwitch >= 2 && Math.random() < 0.4));
-            if (shouldSwitch) {
-                const others = rules.length > 1 ? rules.filter(r => r !== swState.rule) : rules;
+            const rules = SW_LEVELS[swState.level].rules;
+            if (swState.sinceSwitch >= swState.switchAt) {
+                const others = rules.filter(r => r !== swState.rule);
                 swState.rule = others[Math.floor(Math.random() * others.length)];
-                swState.sinceSwitch = 0;
+                swState.sinceSwitch = 0; swState.switchAt = swNewSwitchAt();
                 renderSwRule(true);
                 playPositiveSound('A5');
                 showGlobalToast(`規則換了！現在：${SW_RULES[swState.rule].toast}`);
             }
-            // 基礎難度多出衝突卡（紅愛心、藍星星）；也混入和籃子一樣的卡
-            const conflict = Math.random() < (swState.level === 1 ? 0.75 : 0.6);
-            // 卡片顏色取自某個籃子、形狀取自某個籃子；衝突卡＝兩個來自不同籃子
+            // 卡片顏色取自某個籃子、形狀取自某個籃子；七成是「衝突卡」（兩個來自不同籃子）
             const n = SW_BIN.length;
             const ci = Math.floor(Math.random() * n);
             let si = ci;
-            if (conflict) { si = Math.floor(Math.random() * (n - 1)); if (si >= ci) si++; }
+            if (Math.random() < 0.7) { si = Math.floor(Math.random() * (n - 1)); if (si >= ci) si++; }
             const card = { color: SW_BIN[ci].color, shape: SW_BIN[si].shape };
             swState.card = card;
-            swState.index++; swState.sinceSwitch++;
-            document.getElementById('sw-index').textContent = swState.index;
+            swState.sinceSwitch++;
             const el = document.getElementById('sw-card');
             el.innerHTML = `<span style="color:${SW_COLOR[card.color]}">${card.shape}</span>`;
             el.classList.remove('animate-pop'); void el.offsetWidth; el.classList.add('animate-pop');
             swState.accepting = true;
-            const lim = SW_LEVELS[swState.level].limit;
-            if (lim) {
-                swState.cardShownAt = performance.now();
-                swState.timer = setTimeout(() => handleSwitchTap(-1), lim);
-                runSwTimebar();
-            }
         }
         function handleSwitchTap(bin) {
             if (!swState.running || !swState.accepting) return;
             ensureAudio();
             swState.accepting = false;
-            clearSwTimer();
             swState.tries++;
             const answer = swAnswer(swState.card, swState.rule);
             if (bin === answer) {
@@ -2111,13 +1805,10 @@
                 btn.classList.add('border-emerald-400');
                 setTimeout(() => { btn.classList.remove('border-emerald-400'); nextSwCard(); }, 350);
             } else {
+                // 答錯停一下看正確籃子：亂按反而浪費時間
                 playGentleNudge();
-                if (bin >= 0) {
-                    const btn = document.getElementById(`sw-bin-${bin}`);
-                    btn.classList.remove('animate-gentle-shake'); void btn.offsetWidth; btn.classList.add('animate-gentle-shake');
-                } else {
-                    showGlobalToast('時間到～沒關係，看下一張');
-                }
+                const btn = document.getElementById(`sw-bin-${bin}`);
+                btn.classList.remove('animate-gentle-shake'); void btn.offsetWidth; btn.classList.add('animate-gentle-shake');
                 const right = document.getElementById(`sw-bin-${answer}`);
                 right.classList.add('animate-hint');
                 setTimeout(() => { right.classList.remove('animate-hint'); nextSwCard(); }, 900);
@@ -2125,32 +1816,21 @@
         }
         function finishSwitch() {
             if (!swState.running) return;
-            clearSwTimer(); clearSwClock();
+            clearInterval(swState.clockInt);
             swState.running = false; swState.accepting = false; updateDockPrimaryButton();
-            const lvName = { 1: '基礎', 2: '進階', 3: '挑戰' }[swState.level] + `・${swState.bins} 個籃子`;
-            if (swState.play === 'timed') {
-                const c = swState.correct, t = swState.tries;
-                const acc = t ? Math.round(c / t * 100) : 0;
-                const prev = loadPref(swBestKey(), 0);
-                const isBest = c > prev;
-                if (isBest) savePref(swBestKey(), c);
-                document.getElementById('sw-card').innerHTML = '⏰';
-                document.getElementById('sw-clock').textContent = 0;
-                document.getElementById('sw-best').textContent = Math.max(prev, c);
-                showResultCard('sw-result', {
-                    emoji: isBest ? '🏆' : '⏰', title: isBest ? '新紀錄！' : '時間到！',
-                    body: `${lvName}・${swState.sec} 秒答對 <strong class="font-num text-2xl text-emerald-600">${c}</strong> 張` +
-                        `<div class="text-base mt-1">正確率 <span class="font-num">${acc}%</span>（${t} 張中對 ${c} 張）・最高紀錄 <span class="font-num">${Math.max(prev, c)}</span></div>` +
-                        (acc < 75 && t >= 4 ? '<div class="text-sm text-slate-500 mt-1">先看清楚規則再丟，慢一點反而會對更多 😊</div>' : ''),
-                    stars: c === 0 ? 0 : (acc >= 75 ? 2 : 1), again: startSwitch
-                });
-                return;
-            }
-            const stars = swState.correct >= swState.total * 0.75 ? 2 : 1;
+            const c = swState.correct, t = swState.tries;
+            const acc = t ? Math.round(c / t * 100) : 0;
+            const prev = loadPref(swBestKey(), 0);
+            const isBest = c > prev;
+            if (isBest) savePref(swBestKey(), c);
+            renderSwBest(); setSwClockLook(0);
+            document.getElementById('sw-card').innerHTML = '⏰';
             showResultCard('sw-result', {
-                emoji: '🔄', title: '分類完成！',
-                body: `${lvName}・${swState.total} 張答對 <strong class="font-num text-2xl text-emerald-600">${swState.correct}</strong> 張`,
-                stars, again: startSwitch
+                emoji: isBest ? '🏆' : '⏰', title: isBest ? '新紀錄！' : '時間到！',
+                body: `${SW_SEC} 秒答對 <strong class="font-num text-2xl text-emerald-600">${c}</strong> 張` +
+                    `<div class="text-base mt-1">丟了 ${t} 張・正確率 <span class="font-num">${acc}%</span></div>` +
+                    (acc < 75 && t >= 4 ? '<div class="text-sm text-slate-500 mt-1">先看清楚規則再丟，慢一點反而會對更多 😊</div>' : ''),
+                stars: c === 0 ? 0 : (acc >= 75 ? 2 : 1), again: startSwitch
             });
         }
 
@@ -2164,18 +1844,13 @@
         };
         const TR_YELLOW_MS = 1200, TR_GRACE_MS = 600, TR_MOVE_PER_SEC = 0.075;
         const trState = {
-            yellow: loadPref('trYellow', true), speed: loadPref('trSpeed', 'medium'),
+            speed: ['slow', 'medium', 'fast'].includes(loadPref('trLevel', 'medium')) ? loadPref('trLevel', 'medium') : 'medium',
             running: false, holding: false, light: 'off', pos: 0, elapsed: 0,
             stops: 0, runs: 0, nextChange: 0, redSince: 0, penalized: false, heldAtRed: false, last: 0
         };
-        function setTrafficYellow(on) {
-            trState.yellow = on; savePref('trYellow', on);
-            markOption('tr-yellow-', ['on', 'off'], on ? 'on' : 'off');
-            playPositiveSound('E5');
-        }
-        function setTrafficSpeed(s) {
-            trState.speed = s; savePref('trSpeed', s);
-            markOption('tr-speed-', ['slow', 'medium', 'fast'], s);
+        function setTrafficLevel(s) {
+            trState.speed = s; savePref('trLevel', s);
+            markOption('tr-level-', ['slow', 'medium', 'fast'], s);
             playPositiveSound('E5');
         }
         const randIn = ([a, b]) => a + Math.random() * (b - a);
@@ -2240,10 +1915,9 @@
             const dt = Math.min((now - trState.last) / 1000, 0.1);
             trState.last = now;
             trState.elapsed += dt;
-            document.getElementById('tr-time').textContent = trState.elapsed.toFixed(1);
 
             if (now >= trState.nextChange) {
-                if (trState.light === 'green') setTrLight(trState.yellow ? 'yellow' : 'red', now);
+                if (trState.light === 'green') setTrLight(trState.speed !== 'fast' ? 'yellow' : 'red', now);
                 else if (trState.light === 'yellow') setTrLight('red', now);
                 else if (trState.light === 'red') {
                     if (!trState.penalized) { trState.stops++; document.getElementById('tr-stops').textContent = trState.stops; }
@@ -2273,7 +1947,7 @@
             updateDockPrimaryButton();
             showResultCard('tr-result', {
                 emoji: '🐢', title: '烏龜到終點了！',
-                body: `花了 <strong class="font-num">${elapsed.toFixed(1)}</strong> 秒<br>紅燈停住 <strong class="font-num text-emerald-600 text-2xl">${stops}</strong> 次・闖紅燈 <strong class="font-num text-rose-500">${runs}</strong> 次`,
+                body: `紅燈停住 <strong class="font-num text-emerald-600 text-2xl">${stops}</strong> 次・闖紅燈 <strong class="font-num text-rose-500">${runs}</strong> 次`,
                 stars: runs === 0 ? 2 : 1, again: startTraffic
             });
         }
@@ -2291,18 +1965,10 @@
 
         function initExtraGames() {
             buildMemGrid();
-            markOption('mem-start-', [2, 3, 4], memState.start);
-            markOption('mem-order-', ['forward', 'backward'], memState.order);
-            markOption('mem-speed-', ['slow', 'medium', 'fast'], memState.speed);
             memState.len = memState.start; updateMemLabels();
-            markOption('sw-every-', [6, 3, 0], swState.every);
-            markOption('sw-total-', [10, 20, 30], swState.total);
-            document.getElementById('sw-total').textContent = swState.total;
             markOption('sw-level-', [1, 2, 3], swState.level);
-            markOption('sw-bins-', [2, 4], swState.bins);
-            renderSwBins(); renderSwLevelDesc(); renderSwPlay();
-            markOption('tr-yellow-', ['on', 'off'], trState.yellow ? 'on' : 'off');
-            markOption('tr-speed-', ['slow', 'medium', 'fast'], trState.speed);
+            renderSwBins(); renderSwLevelDesc(); renderSwBest();
+            markOption('tr-level-', ['slow', 'medium', 'fast'], trState.speed);
         }
 
 
