@@ -270,7 +270,7 @@
             </div>
             <div class="flex flex-col items-center gap-3">
                 <h2 id="mem-instruction" class="text-2xl sm:text-3xl font-black text-emerald-900 text-center">按「開始」，看青蛙怎麼跳 🐸</h2>
-                <div id="mem-grid" class="grid grid-cols-3 grid-rows-3 gap-3 sm:gap-4" style="width:min(64vh,86vw,560px);height:min(64vh,86vw,560px)"></div>
+                <div id="mem-grid" class="relative grid grid-cols-3 grid-rows-3 gap-3 sm:gap-4" style="width:min(64vh,86vw,560px);height:min(64vh,86vw,560px)"></div>
             </div>
             <div id="mem-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
         </section>
@@ -449,6 +449,12 @@
                 <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
                     <button onclick="setMemOrder('forward')" id="mem-order-forward" class="py-2 rounded-xl">➡️ 照順序</button>
                     <button onclick="setMemOrder('backward')" id="mem-order-backward" class="py-2 rounded-xl">⬅️ 倒著跳（進階）</button>
+                </div>
+                <div class="text-sm font-bold text-slate-500 pt-1">青蛙跳的速度</div>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setMemSpeed('slow')" id="mem-speed-slow" class="py-2 rounded-xl">🐢 慢</button>
+                    <button onclick="setMemSpeed('medium')" id="mem-speed-medium" class="py-2 rounded-xl">標準</button>
+                    <button onclick="setMemSpeed('fast')" id="mem-speed-fast" class="py-2 rounded-xl">⚡ 快</button>
                 </div>
             </div>
 
@@ -1630,6 +1636,7 @@
         const memState = {
             start: loadPref('memStart', 2),
             order: loadPref('memOrder', 'forward'),
+            speed: loadPref('memSpeed', 'medium'), frogAt: null,
             running: false, accepting: false,
             len: 2, seq: [], input: 0, fails: 0, best: 0, token: 0
         };
@@ -1647,6 +1654,58 @@
             }
         }
         function memPad(i) { return document.querySelectorAll('#mem-grid .mem-pad')[i]; }
+        // 青蛙真的在石頭之間跳（拋物線），比較容易記住路線
+        const MEM_SPEED = { slow: { hop: 850, dwell: 650 }, medium: { hop: 600, dwell: 450 }, fast: { hop: 400, dwell: 250 } };
+        function setMemSpeed(sp) {
+            memState.speed = sp; savePref('memSpeed', sp);
+            markOption('mem-speed-', ['slow', 'medium', 'fast'], sp);
+            playPositiveSound('E5');
+        }
+        function memFrog() {
+            let f = document.getElementById('mem-frog');
+            if (!f) {
+                f = document.createElement('div');
+                f.id = 'mem-frog';
+                f.className = 'pointer-events-none absolute left-0 top-0 z-20 text-6xl sm:text-7xl leading-none transition-opacity duration-300 drop-shadow-lg';
+                f.style.opacity = '0';
+                f.textContent = '🐸';
+                document.getElementById('mem-grid').appendChild(f);
+            }
+            return f;
+        }
+        function memPadCenter(i) {
+            const g = document.getElementById('mem-grid').getBoundingClientRect();
+            const r = memPad(i).getBoundingClientRect();
+            return { x: r.left - g.left + r.width / 2, y: r.top - g.top + r.height / 2 };
+        }
+        const frogXf = (x, y, sc = 1) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${sc})`;
+        function memFrogHop(i, ms) {
+            const f = memFrog();
+            const to = memPadCenter(i);
+            const fromIdx = memState.frogAt;
+            memState.frogAt = i;
+            f.style.transform = frogXf(to.x, to.y);
+            f.style.opacity = '1';
+            if (fromIdx === null) {
+                return f.animate([{ transform: frogXf(to.x, to.y, 0) }, { transform: frogXf(to.x, to.y, 1.15) }, { transform: frogXf(to.x, to.y, 1) }],
+                    { duration: 300, easing: 'ease-out' }).finished.catch(() => {});
+            }
+            const from = memPadCenter(fromIdx);
+            const dist = Math.hypot(to.x - from.x, to.y - from.y);
+            const h = Math.max(40, dist * 0.25);
+            const frames = [];
+            for (let k = 0; k <= 10; k++) {
+                const t = k / 10;
+                frames.push({ transform: frogXf(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t - h * 4 * t * (1 - t), 1 + 0.35 * 4 * t * (1 - t)) });
+            }
+            return f.animate(frames, { duration: ms, easing: 'ease-in-out' }).finished.catch(() => {});
+        }
+        function memFrogHide() {
+            const f = memFrog();
+            f.style.opacity = '0';
+            memState.frogAt = null;
+        }
+
         function flashMemPad(i, emoji, cls, ms) {
             const p = memPad(i);
             p.textContent = emoji;
@@ -1677,6 +1736,7 @@
             playMemRound();
         }
         function stopMemory() {
+            memFrogHide();
             memState.running = false; memState.accepting = false; memState.token++;
             document.getElementById('mem-instruction').textContent = '按「開始」，看青蛙怎麼跳 🐸';
             updateDockPrimaryButton();
@@ -1692,14 +1752,20 @@
             memState.seq = seq; memState.input = 0;
             updateMemLabels();
             document.getElementById('mem-instruction').textContent = '👀 看青蛙怎麼跳…';
+            memFrogHide();
             await sleepMs(800);
+            const sp = MEM_SPEED[memState.speed] || MEM_SPEED.medium;
             for (let k = 0; k < seq.length; k++) {
                 if (token !== memState.token) return;
-                flashMemPad(seq[k], '🐸', 'ring-8', 650);
+                await memFrogHop(seq[k], sp.hop);
+                if (token !== memState.token) return;
+                flashMemPad(seq[k], '', 'ring-8', sp.dwell);
                 playPositiveSound(MEM_NOTES[k % MEM_NOTES.length]);
-                await sleepMs(900);
+                await sleepMs(sp.dwell);
             }
+            await sleepMs(300);
             if (token !== memState.token) return;
+            memFrogHide();
             memState.accepting = true;
             document.getElementById('mem-instruction').textContent = memState.order === 'forward' ? '👆 換你！照一樣的順序跳' : '👆 換你！從最後一步倒著跳回來';
         }
@@ -1708,7 +1774,8 @@
             ensureAudio();
             const target = memState.order === 'forward' ? memState.seq[memState.input] : memState.seq[memState.seq.length - 1 - memState.input];
             if (i === target) {
-                flashMemPad(i, '🐸', 'ring-8', 300);
+                memFrogHop(i, 280);
+                flashMemPad(i, '', 'ring-8', 400);
                 playPositiveSound(MEM_NOTES[memState.input % MEM_NOTES.length]);
                 memState.input++;
                 if (memState.input >= memState.seq.length) {
@@ -1972,6 +2039,7 @@
             buildMemGrid();
             markOption('mem-start-', [2, 3, 4], memState.start);
             markOption('mem-order-', ['forward', 'backward'], memState.order);
+            markOption('mem-speed-', ['slow', 'medium', 'fast'], memState.speed);
             memState.len = memState.start; updateMemLabels();
             markOption('sw-every-', [6, 3, 0], swState.every);
             markOption('tr-yellow-', ['on', 'off'], trState.yellow ? 'on' : 'off');
