@@ -158,7 +158,7 @@
                 <button id="home-card-ears" onclick="switchMode('ears')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-sky-100 to-indigo-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🎧</span>
                     <span class="text-lg sm:text-2xl font-black text-slate-800">耳朵偵探</span>
-                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">聽到小鳥「啾啾」才拍，別的聲音不拍</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">聽到「So」才拍，Do、Re、Mi、Fa 不拍</span>
                 </button>
                 <button id="home-card-nback" onclick="switchMode('nback')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-pink-100 to-violet-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🃏</span>
@@ -382,16 +382,16 @@
 
         <!-- 模式八：耳朵偵探（聽覺選擇注意） -->
         <section id="mode-ears" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-sky-50 via-indigo-50 to-indigo-100 border-4 border-white shadow-inner p-3 sm:p-5">
-            <h2 id="ear-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」，先聽小鳥怎麼叫 🐦</h2>
+            <h2 id="ear-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」，先聽 Do Re Mi Fa So 🎵</h2>
             <div class="flex-1 min-h-0 flex items-center justify-center">
                 <div id="ear-wave" class="w-40 h-40 sm:w-56 sm:h-56 rounded-full bg-white border-8 border-indigo-200 shadow-xl flex items-center justify-center text-7xl sm:text-8xl">👂</div>
             </div>
             <div class="w-full flex items-center justify-center gap-6 text-sm sm:text-lg font-bold text-slate-600 mb-2">
-                <span>🐦 抓到 <span id="ear-hit" class="font-num text-emerald-600">0</span></span>
+                <span>🎵 抓到 <span id="ear-hit" class="font-num text-emerald-600">0</span></span>
                 <span>😮 拍錯 <span id="ear-fa" class="font-num text-rose-500">0</span></span>
                 <span>還有 <span id="ear-left" class="font-num">20</span> 聲</span>
             </div>
-            <div id="ear-pad" class="w-full max-w-2xl h-28 sm:h-36 rounded-3xl bg-white border-4 border-slate-200 shadow-md flex items-center justify-center text-2xl sm:text-3xl font-black text-slate-500 cursor-pointer select-none" style="touch-action:none">🐦 聽到「啾啾」就拍這裡</div>
+            <div id="ear-pad" class="w-full max-w-2xl h-28 sm:h-36 rounded-3xl bg-white border-4 border-slate-200 shadow-md flex items-center justify-center text-2xl sm:text-3xl font-black text-slate-500 cursor-pointer select-none" style="touch-action:none">🎵 聽到「So」就拍這裡</div>
             <div id="ear-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
         </section>
 
@@ -532,7 +532,7 @@
                     <button onclick="setEarLevel(2)" id="ear-level-2" class="py-2 rounded-xl">標準</button>
                     <button onclick="setEarLevel(3)" id="ear-level-3" class="py-2 rounded-xl">挑戰</button>
                 </div>
-                <div class="text-xs text-slate-500 px-1">簡單：慢，雜音只有「咚」「叮」。標準：多一種低音「咕咕」。挑戰：快，還會混進只叫一聲的「啾」（不算）。一局 20 聲，要開音效。</div>
+                <div class="text-xs text-slate-500 px-1">簡單：慢，只混 Do、Re。標準：多一個 Mi。挑戰：快，再加上跟 So 最近的 Fa、La。一局 20 聲，6 聲是 So，要開音效。</div>
             </div>
             <div id="setting-group-nback" class="hidden space-y-2">
                 <div class="text-sm font-bold text-slate-500">🃏 一樣就拍：難度</div>
@@ -2234,7 +2234,9 @@
         /* =====================================================================
            4h. 模式八：耳朵偵探（聽覺選擇注意：只對目標聲音反應）
            ===================================================================== */
-        const EAR_LEVELS = { 1: { gap: 2300, kinds: ['thud', 'ding'] }, 2: { gap: 1800, kinds: ['thud', 'ding', 'coo'] }, 3: { gap: 1350, kinds: ['thud', 'ding', 'coo', 'chirp1'] } };
+        const EAR_LEVELS = { 1: { gap: 2300, kinds: ['do', 're'] }, 2: { gap: 1900, kinds: ['do', 're', 'mi'] }, 3: { gap: 1500, kinds: ['do', 're', 'mi', 'fa', 'la'] } };
+        const EAR_NOTES = { do: 'C5', re: 'D5', mi: 'E5', fa: 'F5', so: 'G5', la: 'A5' };
+        const EAR_TARGET = 'so';
         const EAR_TOTAL = 20, EAR_TARGETS = 6;
         const earState = { level: levelPref('earLevel'), running: false, seq: [], i: -1, hit: 0, fa: 0, responded: false, token: 0 };
         let earSynth = null;
@@ -2247,23 +2249,18 @@
             await ensureAudio();
             if (typeof Tone === 'undefined' || !soundEnabled) return;
             if (!earSynth) {
-                earSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 0.005, decay: 0.12, sustain: 0.1, release: 0.15 } }).toDestination();
+                earSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.005, decay: 0.3, sustain: 0.25, release: 0.4 } }).toDestination();
                 earSynth.volume.value = -4;
             }
-            const t = Tone.now();
-            if (kind === 'bird') { earSynth.triggerAttackRelease('A6', 0.07, t); earSynth.triggerAttackRelease('D7', 0.07, t + 0.15); }
-            else if (kind === 'chirp1') earSynth.triggerAttackRelease('D7', 0.07, t);
-            else if (kind === 'coo') { earSynth.triggerAttackRelease('E4', 0.15, t); earSynth.triggerAttackRelease('C4', 0.2, t + 0.22); }
-            else if (kind === 'thud') earSynth.triggerAttackRelease('C3', 0.25, t);
-            else earSynth.triggerAttackRelease('G5', 0.3, t);
+            earSynth.triggerAttackRelease(EAR_NOTES[kind], 0.45, Tone.now());
         }
         function buildEarSeq() {
             const kinds = EAR_LEVELS[earState.level].kinds;
             for (;;) {
-                const seq = Array.from({ length: EAR_TOTAL }, (_, i) => i < EAR_TARGETS ? 'bird' : kinds[i % kinds.length]);
+                const seq = Array.from({ length: EAR_TOTAL }, (_, i) => i < EAR_TARGETS ? EAR_TARGET : kinds[i % kinds.length]);
                 for (let i = seq.length - 1; i > 0; i--) { const j = randInt(i + 1); [seq[i], seq[j]] = [seq[j], seq[i]]; }
-                const triple = seq.some((x, i) => i >= 2 && x === 'bird' && seq[i - 1] === 'bird' && seq[i - 2] === 'bird');
-                if (seq[0] !== 'bird' && !triple) return seq;
+                const triple = seq.some((x, i) => i >= 2 && x === EAR_TARGET && seq[i - 1] === EAR_TARGET && seq[i - 2] === EAR_TARGET);
+                if (seq[0] !== EAR_TARGET && !triple) return seq;
             }
         }
         function setEarLabels() {
@@ -2279,14 +2276,19 @@
             Object.assign(earState, { running: true, seq: buildEarSeq(), i: -1, hit: 0, fa: 0, responded: true });
             setEarLabels(); updateDockPrimaryButton();
             const ins = document.getElementById('ear-instruction'), wave = document.getElementById('ear-wave');
-            ins.textContent = '🐦 先聽：這是小鳥「啾啾」';
-            wave.textContent = '🐦';
-            for (let r = 0; r < 2; r++) { await sleepMs(700); if (!alive()) return; earPlay('bird'); pulseEar(); }
+            const names = { do: 'Do', re: 'Re', mi: 'Mi', fa: 'Fa', so: 'So' };
+            for (const k of ['do', 're', 'mi', 'fa', 'so']) {
+                await sleepMs(650); if (!alive()) return;
+                ins.textContent = '🎵 先聽：' + names[k]; wave.textContent = names[k]; earPlay(k); pulseEar();
+            }
+            await sleepMs(1100); if (!alive()) return;
+            ins.textContent = '⭐ 記住這個音：So';
+            for (let r = 0; r < 2; r++) { await sleepMs(900); if (!alive()) return; earPlay(EAR_TARGET); pulseEar(); }
             await sleepMs(1300); if (!alive()) return;
             ins.textContent = '準備…眼睛可以閉起來，用耳朵聽 🤫';
             wave.textContent = '👂';
             await sleepMs(1800); if (!alive()) return;
-            ins.textContent = '👂 聽到「啾啾」就拍！其他聲音不要拍';
+            ins.textContent = '👂 聽到「So」就拍！其他音不要拍';
             for (let i = 0; i < EAR_TOTAL; i++) {
                 earState.i = i; earState.responded = false; setEarLabels();
                 earPlay(earState.seq[i]); pulseEar();
@@ -2299,7 +2301,7 @@
         }
         function stopEars() {
             earState.running = false; earState.token++; earState.i = -1;
-            document.getElementById('ear-instruction').textContent = '按「開始」，先聽小鳥怎麼叫 🐦';
+            document.getElementById('ear-instruction').textContent = '按「開始」，先聽 Do Re Mi Fa So 🎵';
             document.getElementById('ear-wave').textContent = '👂';
             updateDockPrimaryButton();
         }
@@ -2307,10 +2309,10 @@
             if (!earState.running || earState.i < 0 || earState.responded) return;
             earState.responded = true;
             const pad = document.getElementById('ear-pad'), wave = document.getElementById('ear-wave');
-            if (earState.seq[earState.i] === 'bird') {
+            if (earState.seq[earState.i] === EAR_TARGET) {
                 earState.hit++;
                 flashPad(pad, 'bg-emerald-100 border-emerald-400');
-                wave.textContent = '🐦'; setTimeout(() => { if (earState.running) wave.textContent = '👂'; }, 500);
+                wave.textContent = 'So'; setTimeout(() => { if (earState.running) wave.textContent = '👂'; }, 500);
             } else {
                 earState.fa++;
                 flashPad(pad, 'bg-rose-100 border-rose-300'); shakeEl(pad);
@@ -2323,7 +2325,7 @@
             document.getElementById('ear-wave').textContent = '👂';
             showResultCard('ear-result', {
                 emoji: '🎧', title: '偵探任務完成！',
-                body: `抓到 <strong class="font-num text-2xl text-emerald-600">${hit}</strong> / ${EAR_TARGETS} 隻小鳥・拍錯 <strong class="font-num text-rose-500">${fa}</strong> 次`,
+                body: `抓到 <strong class="font-num text-2xl text-emerald-600">${hit}</strong> / ${EAR_TARGETS} 個 So・拍錯 <strong class="font-num text-rose-500">${fa}</strong> 次`,
                 stars: hit >= EAR_TARGETS - 1 && fa <= 2 ? 2 : (hit > 0 ? 1 : 0), again: startEars
             });
         }
