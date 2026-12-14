@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>專注力魔法板 - 課堂單點觸控玩具</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Tone.js 製作溫和的互動音效 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 引入圓潤易讀的繁體中文字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* 全域樣式與電子白板防誤觸設定 */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* 避免在電子白板上操作時不小心捲動畫面 */
+            font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+            background-color: #F0F4F8;
+            color: #1E293B;
+            touch-action: none; /* 鎖定單點觸控手勢，防止縮放與拖曳捲動 */
+        }
+
+        .font-num {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+        }
+
+        /* 柔和的立體按鈕觸感 */
+        .btn-tactile {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.2s ease;
+            box-shadow: 0 4px 0 rgba(15, 23, 42, 0.12);
+        }
+        .btn-tactile:active {
+            transform: translateY(3px) scale(0.97);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.12);
+        }
+
+        /* 溫和錯誤搖晃動畫（不具懲罰性） */
+        @keyframes gentle-shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-gentle-shake {
+            animation: gentle-shake 0.3s ease-in-out;
+        }
+
+        /* 正向彈跳動畫 */
+        @keyframes pop-in {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 提示脈衝光環 */
+        @keyframes hint-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            50% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
+        }
+        .animate-hint {
+            animation: hint-pulse 1.5s infinite;
+            border-color: #F59E0B !important;
+        }
+
+        /* 呼吸球光暈動畫 */
+        .breath-orb {
+            transition: transform 0.1s linear, background 0.6s ease, box-shadow 0.6s ease;
+            will-change: transform;
+        }
+
+        /* 畫布全滿容器 */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* 4:3 舒爾特方格自適應正方形，確保不超出高度與寬度 */
+        .schulte-board-box {
+            width: min(76vh, 90vw, 620px);
+            height: min(76vh, 90vw, 620px);
+        }
+        @media (min-width: 768px) {
+            .schulte-board-box {
+                width: min(78vh, 62vw, 640px);
+                height: min(78vh, 62vw, 640px);
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-50">
+
+    <!-- 主要互動區域：上方不擺放按鈕列，保留最大 4:3 投影互動空間 -->
+    <main class="flex-1 relative overflow-hidden p-2.5 sm:p-4 flex flex-col min-h-0">
+
+        <!-- =========================================================
+             模式一：停看聽捕手 (Go / No-Go 抑制控制與選擇性專注)
+             ========================================================= -->
+        <section id="mode-gonogo" class="mode-panel flex-1 flex flex-col h-full min-h-0">
+            <!-- 滿版遊戲畫布容器 -->
+            <div id="gng-canvas-wrapper" class="flex-1 relative bg-gradient-to-b from-sky-900 via-indigo-950 to-slate-900 rounded-3xl shadow-inner overflow-hidden border-4 border-white">
+                <canvas id="gng-canvas"></canvas>
+
+                <!-- 極簡浮動資訊列（純顯示、無按鈕，不佔上方高度） -->
+                <div class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 sm:gap-5 bg-slate-900/65 backdrop-blur-md text-white px-4 py-1.5 sm:px-6 sm:py-2 rounded-full border border-white/20 shadow-lg text-sm sm:text-base font-bold whitespace-nowrap">
+                    <span class="text-amber-300">🌟 點星星</span>
+                    <span class="text-rose-300 hidden sm:inline">☁️ 忍住雲</span>
+                    <span class="w-px h-4 bg-white/25"></span>
+                    <span>捕獲 <strong id="gng-score" class="font-num text-amber-300 text-lg">0</strong></span>
+                    <span>連續 <strong id="gng-combo" class="font-num text-emerald-300 text-lg">0</strong></span>
+                    <span>⏱ <strong id="gng-timer" class="font-num text-sky-200 text-lg">45s</strong></span>
+                </div>
+
+                <!-- 遊戲內柔和回饋提示浮標 -->
+                <div id="gng-toast" class="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 px-6 py-2.5 rounded-full bg-white/95 text-slate-800 font-bold text-base sm:text-lg shadow-lg opacity-0 transition-opacity duration-300 whitespace-nowrap">
+                    太棒了！
+                </div>
+
+                <!-- 待機 / 結束覆蓋層 -->
+                <div id="gng-overlay" class="absolute inset-0 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl border-4 border-indigo-100 animate-pop">
+                        <div id="gng-overlay-icon" class="text-6xl mb-3">🌟</div>
+                        <h2 id="gng-overlay-title" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">準備好抓星星了嗎？</h2>
+                        <p id="gng-overlay-desc" class="text-slate-600 text-base sm:text-lg mb-6 leading-relaxed">
+                            看到 <strong class="text-amber-600">亮晶晶星星</strong> 就輕輕點一下！<br>
+                            看到 <strong class="text-rose-500">瞌睡雲</strong> 要忍住不要點喔！
+                        </p>
+                        <!-- 結算數據區塊（開始前隱藏） -->
+                        <div id="gng-result-stats" class="hidden grid grid-cols-3 gap-2 mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <div>
+                                <div class="text-xs text-slate-500 font-bold">抓到星星</div>
+                                <div id="res-hits" class="font-num text-2xl font-bold text-amber-500">0</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500 font-bold">忍住誘惑</div>
+                                <div id="res-accuracy" class="font-num text-2xl font-bold text-emerald-600">100%</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-500 font-bold">獲得獎勵</div>
+                                <div id="res-stars" class="font-num text-2xl font-bold text-indigo-600">+1 ⭐</div>
+                            </div>
+                        </div>
+                        <button onclick="startGoNoGoGame()" class="btn-tactile w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-black text-xl shadow-lg">
+                            🚀 開始訓練
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =========================================================
+             模式二：數字尋寶陣 (舒爾特方格 - 專為 4:3 設計左右並排)
+             ========================================================= -->
+        <section id="mode-schulte" class="mode-panel hidden flex-1 flex flex-col md:flex-row items-center justify-center gap-3 sm:gap-6 h-full min-h-0 bg-white/80 rounded-3xl border-4 border-white shadow-inner p-3 sm:p-5 relative overflow-hidden">
+            <!-- 左側資訊卡（在 4:3 橫向螢幕不佔上方高度） -->
+            <div class="flex-none flex flex-row md:flex-col items-center justify-center gap-3 sm:gap-5 bg-slate-50/90 border-2 border-slate-200/80 rounded-3xl px-5 py-3 md:p-6 shadow-sm md:w-52">
+                <div class="flex md:flex-col items-center gap-3">
+                    <span class="font-bold text-slate-600 text-base sm:text-lg">請找出數字</span>
+                    <div id="schulte-next-badge" class="font-num w-14 h-14 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-black text-3xl sm:text-5xl flex items-center justify-center shadow-md border-4 border-amber-200">
+                        1
+                    </div>
+                </div>
+
+                <div class="w-px h-10 md:w-full md:h-px bg-slate-200"></div>
+
+                <div class="flex items-center md:flex-col gap-1.5 text-center">
+                    <span class="text-slate-500 text-xs sm:text-sm font-bold">⏱️ 專注計時</span>
+                    <span id="schulte-timer" class="font-num font-bold text-2xl sm:text-3xl text-slate-800">0.0s</span>
+                </div>
+            </div>
+
+            <!-- 右側超大正方形舒爾特方格 -->
+            <div id="schulte-grid" class="schulte-board-box grid gap-2.5 sm:gap-3.5">
+                <!-- 由 JavaScript 動態產生 -->
+            </div>
+
+            <!-- 完成慶祝覆蓋層 -->
+            <div id="schulte-complete" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10">
+                <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border-4 border-emerald-200 animate-pop">
+                    <div class="text-6xl mb-3">🎉</div>
+                    <h2 class="text-3xl font-black text-slate-800 mb-2">專注尋寶成功！</h2>
+                    <p class="text-slate-600 text-lg mb-5">
+                        你花了 <strong id="schulte-final-time" class="font-num text-2xl text-emerald-600">0.0</strong> 秒完成所有數字！
+                    </p>
+                    <div class="inline-flex items-center gap-2 bg-amber-50 border-2 border-amber-200 px-5 py-2 rounded-2xl text-amber-700 font-bold text-lg mb-6">
+                        <span>獲得專注獎勵</span>
+                        <span class="font-num text-xl">+2 ⭐</span>
+                    </div>
+                    <button onclick="initSchulte(schulteState.size)" class="btn-tactile w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xl shadow-lg">
+                        再玩一次
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =========================================================
+             模式三：呼吸引導球 (正念冷靜與單點長按自我調節)
+             ========================================================= -->
+        <section id="mode-breathe" class="mode-panel hidden flex-1 flex flex-col h-full min-h-0">
+            <!-- 呼吸互動主畫布區（滿版呈現，無上方按鈕列） -->
+            <div id="breathe-stage" class="flex-1 rounded-3xl bg-gradient-to-b from-teal-50 via-sky-50 to-indigo-100 border-4 border-white shadow-inner relative flex flex-col items-center justify-center overflow-hidden p-4">
+                <!-- 柔和波紋背景 -->
+                <div id="breathe-ring-1" class="pointer-events-none absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border-4 border-teal-300/30 transition-transform duration-300"></div>
+                <div id="breathe-ring-2" class="pointer-events-none absolute w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full border-4 border-sky-300/20 transition-transform duration-500"></div>
+
+                <!-- 語句引導 -->
+                <div class="z-10 text-center mb-6 sm:mb-8 pointer-events-none">
+                    <h2 id="breathe-instruction" class="text-2xl sm:text-4xl font-black text-teal-900 tracking-wide mb-2 transition-all">
+                        輕輕按住泡泡，慢慢吸氣
+                    </h2>
+                    <p id="breathe-subtext" class="text-slate-600 text-base sm:text-lg font-medium">
+                        手指按住中間的魔法球 4 秒鐘，不要急喔～
+                    </p>
+                </div>
+
+                <!-- 中央超大單點觸控呼吸球 -->
+                <div id="breathe-orb-target" class="relative z-10 w-52 h-52 sm:w-64 sm:h-64 flex items-center justify-center cursor-pointer">
+                    <div id="breathe-orb" class="breath-orb w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-tr from-teal-400 via-sky-300 to-indigo-300 shadow-[0_0_50px_rgba(45,212,191,0.45)] flex flex-col items-center justify-center text-white border-4 border-white/80">
+                        <span id="breathe-emoji" class="text-5xl sm:text-6xl mb-1 pointer-events-none">🫧</span>
+                        <span id="breathe-timer-text" class="font-num font-bold text-xl sm:text-2xl drop-shadow pointer-events-none">按住我</span>
+                    </div>
+                </div>
+
+                <!-- 底部進度點點（3次深呼吸獲得一顆星） -->
+                <div class="z-10 mt-6 sm:mt-8 flex items-center gap-3 bg-white/70 backdrop-blur-sm px-5 py-2 rounded-full border border-teal-200/80 shadow-sm">
+                    <span class="text-sm font-bold text-teal-800 mr-1">深呼吸 (<span id="breathe-count" class="font-num">0</span>/3)</span>
+                    <div id="b-dot-1" class="w-9 h-9 rounded-full bg-white border-2 border-teal-200 flex items-center justify-center text-base shadow-sm transition-all">⚪</div>
+                    <div id="b-dot-2" class="w-9 h-9 rounded-full bg-white border-2 border-teal-200 flex items-center justify-center text-base shadow-sm transition-all">⚪</div>
+                    <div id="b-dot-3" class="w-9 h-9 rounded-full bg-white border-2 border-teal-200 flex items-center justify-center text-base shadow-sm transition-all">⚪</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部精簡單行工具列（適合 4:3 電子白板操作，低干擾、好點擊） -->
+    <footer class="flex-none bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 sm:px-5 flex items-center justify-between gap-2 z-20 shadow-[0_-4px_12px_rgba(15,23,42,0.05)]">
+        <!-- 左側：三大模式切換 -->
+        <nav class="flex items-center bg-slate-100 p-1 rounded-2xl gap-1 border border-slate-200/70" aria-label="訓練模式切換">
+            <button id="tab-gonogo" onclick="switchMode('gonogo')" class="mode-tab btn-tactile px-3 py-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-indigo-600 text-white">
+                <span>🎯</span><span>捕手</span>
+            </button>
+            <button id="tab-schulte" onclick="switchMode('schulte')" class="mode-tab btn-tactile px-3 py-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
+                <span>🔢</span><span>尋寶</span>
+            </button>
+            <button id="tab-breathe" onclick="switchMode('breathe')" class="mode-tab btn-tactile px-3 py-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
+                <span>🫧</span><span>呼吸</span>
+            </button>
+        </nav>
+
+        <!-- 中央：目前模式專屬的單一主要按鈕 -->
+        <button id="dock-primary-btn" onclick="handleDockPrimaryAction()" class="btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base whitespace-nowrap">
+            ▶ 開始挑戰
+        </button>
+
+        <!-- 右側：累積星星與教師設定抽屜按鈕 -->
+        <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-200 px-3 py-1.5 rounded-2xl shadow-inner" title="累積專注星星">
+                <span class="text-lg sm:text-xl">⭐</span>
+                <span id="total-stars" class="font-num font-bold text-base sm:text-lg text-amber-600">0</span>
+            </div>
+            <button onclick="openSettings()" class="btn-tactile px-3.5 py-2 sm:px-4 rounded-2xl bg-slate-100 border-2 border-slate-200 text-slate-700 font-bold text-sm sm:text-base hover:bg-slate-200 flex items-center gap-1.5" title="教師設定">
+                <span>⚙️</span><span class="hidden sm:inline">設定</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- 教師設定彈出視窗（集中收納難度、音效、全螢幕等選項，避免白板畫面雜亂） -->
+    <div id="settings-modal" onclick="if(event.target === this) closeSettings()" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-4 border-slate-100 animate-pop space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                    <span>⚙️</span><span>教師設定與難度調整</span>
+                </h3>
+                <button onclick="closeSettings()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- 模式一設定：速度 -->
+            <div id="setting-group-gonogo" class="space-y-2">
+                <div class="text-sm font-bold text-slate-500">🎯 停看聽捕手：移動速度</div>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setGoNoGoSpeed('slow')" id="speed-slow" class="py-2 rounded-xl bg-white text-indigo-600 shadow-sm">慢速</button>
+                    <button onclick="setGoNoGoSpeed('medium')" id="speed-medium" class="py-2 rounded-xl text-slate-500">標準</button>
+                    <button onclick="setGoNoGoSpeed('fast')" id="speed-fast" class="py-2 rounded-xl text-slate-500">挑戰</button>
+                </div>
+            </div>
+
+            <!-- 模式二設定：方格大小與提示 -->
+            <div id="setting-group-schulte" class="hidden space-y-3">
+                <div class="text-sm font-bold text-slate-500">🔢 數字尋寶陣：方格大小</div>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="initSchulte(3)" id="grid-btn-3" class="py-2 rounded-xl bg-white text-indigo-600 shadow-sm">3×3 基礎</button>
+                    <button onclick="initSchulte(4)" id="grid-btn-4" class="py-2 rounded-xl text-slate-500">4×4 進階</button>
+                    <button onclick="initSchulte(5)" id="grid-btn-5" class="py-2 rounded-xl text-slate-500">5×5 挑戰</button>
+                </div>
+                <button id="btn-schulte-hint" onclick="toggleSchulteHint()" class="btn-tactile w-full py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-800 font-bold text-sm">
+                    💡 6秒溫和提示：開
+                </button>
+            </div>
+
+            <!-- 模式三設定：呼吸模式 -->
+            <div id="setting-group-breathe" class="hidden space-y-2">
+                <div class="text-sm font-bold text-slate-500">🫧 呼吸引導球：互動方式</div>
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setBreatheMode('touch')" id="breathe-mode-touch" class="py-2 rounded-xl bg-white text-teal-600 shadow-sm">👆 單點長按</button>
+                    <button onclick="setBreatheMode('auto')" id="breathe-mode-auto" class="py-2 rounded-xl text-slate-500">🌊 全班自動</button>
+                </div>
+            </div>
+
+            <!-- 通用白板控制 -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+                <div class="text-sm font-bold text-slate-500">🖥️ 白板系統控制</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btn-sound" onclick="toggleSound()" class="btn-tactile py-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-700 font-bold text-sm flex items-center justify-center gap-2">
+                        🔊 音效：開
+                    </button>
+                    <button id="btn-fullscreen" onclick="toggleFullscreen()" class="btn-tactile py-3 rounded-2xl bg-slate-100 border-2 border-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center gap-2">
+                        ⛶ 全螢幕
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="closeSettings()" class="btn-tactile w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-base">
+                完成並返回白板
+            </button>
+        </div>
+    </div>
+
+    <!-- 全域柔和提示訊息（用於系統通知，如全螢幕權限限制） -->
+    <div id="global-toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-800/90 text-white font-bold text-sm sm:text-base shadow-xl opacity-0 transition-opacity duration-300 text-center max-w-[90vw]">
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. 全域狀態、音效引擎 (Tone.js) 與輔助功能
+           ===================================================================== */
+        let currentMode = 'gonogo';
+        let totalStars = 0;
+        let soundEnabled = true;
+        let synthMarimba = null;
+        let synthSoft = null;
+        let audioReady = false;
+
+        /**
+         * 初始化 Tone.js 合成器（必須在使用者第一次觸控後啟動）
+         */
+        async function ensureAudio() {
+            if (!soundEnabled) return;
+            try {
+                if (typeof Tone !== 'undefined') {
+                    if (Tone.context.state !== 'running') {
+                        await Tone.start();
+                    }
+                    if (!audioReady) {
+                        // 溫潤的木琴/風鈴音色，不刺耳
+                        synthMarimba = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: 'sine' },
+                            envelope: { attack: 0.015, decay: 0.25, sustain: 0.05, release: 0.6 }
+                        }).toDestination();
+                        synthMarimba.volume.value = -8;
+
+                        // 柔和的低音提示（用於溫和提醒，絕不使用刺耳蜂鳴聲）
+                        synthSoft = new Tone.Synth({
+                            oscillator: { type: 'triangle' },
+                            envelope: { attack: 0.02, decay: 0.15, sustain: 0, release: 0.2 }
+                        }).toDestination();
+                        synthSoft.volume.value = -14;
+
+                        audioReady = true;
+                    }
+                }
+            } catch (err) {
+                console.warn('音效初始化略過:', err);
+            }
+        }
+
+        function playPositiveSound(note = 'C5') {
+            if (!soundEnabled) return;
+            ensureAudio().then(() => {
+                if (synthMarimba) synthMarimba.triggerAttackRelease(note, '8n');
+            });
+        }
+
+        function playCelebrationChime() {
+            if (!soundEnabled) return;
+            ensureAudio().then(() => {
+                if (synthMarimba) {
+                    const now = Tone.now();
+                    synthMarimba.triggerAttackRelease('C5', '8n', now);
+                    synthMarimba.triggerAttackRelease('E5', '8n', now + 0.12);
+                    synthMarimba.triggerAttackRelease('G5', '8n', now + 0.24);
+                    synthMarimba.triggerAttackRelease('C6', '4n', now + 0.36);
+                }
+            });
+        }
+
+        function playGentleNudge() {
+            if (!soundEnabled) return;
+            ensureAudio().then(() => {
+                if (synthSoft) synthSoft.triggerAttackRelease('G3', '16n');
+            });
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound');
+            if (soundEnabled) {
+                btn.textContent = '🔊 音效：開';
+                btn.className = 'btn-tactile py-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-700 font-bold text-sm flex items-center justify-center gap-2';
+                playPositiveSound('E5');
+            } else {
+                btn.textContent = '🔇 音效：關';
+                btn.className = 'btn-tactile py-3 rounded-2xl bg-slate-100 border-2 border-slate-200 text-slate-400 font-bold text-sm flex items-center justify-center gap-2';
+            }
+        }
+
+        /**
+         * 教師設定彈窗開關
+         */
+        function openSettings() {
+            ['gonogo', 'schulte', 'breathe'].forEach(m => {
+                document.getElementById(`setting-group-${m}`).classList.toggle('hidden', m !== currentMode);
+            });
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        /**
+         * 底部中央主要按鈕：依目前模式顯示對應操作
+         */
+        function updateDockPrimaryButton() {
+            const btn = document.getElementById('dock-primary-btn');
+            if (!btn) return;
+            if (currentMode === 'gonogo') {
+                btn.textContent = gngState.running ? '⏹ 結束本次' : '▶ 開始挑戰';
+                btn.className = `btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl font-bold text-sm sm:text-base whitespace-nowrap text-white ${
+                    gngState.running ? 'bg-rose-500 hover:bg-rose-600' : 'bg-indigo-600 hover:bg-indigo-700'
+                }`;
+            } else if (currentMode === 'schulte') {
+                btn.textContent = '🔄 重新洗牌';
+                btn.className = 'btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base whitespace-nowrap';
+            } else if (currentMode === 'breathe') {
+                btn.textContent = breatheState.mode === 'touch' ? '🌊 切換全班呼吸' : '👆 切換單點長按';
+                btn.className = 'btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm sm:text-base whitespace-nowrap';
+            }
+        }
+
+        function handleDockPrimaryAction() {
+            if (currentMode === 'gonogo') {
+                toggleGoNoGoGame();
+            } else if (currentMode === 'schulte') {
+                initSchulte(schulteState.size);
+            } else if (currentMode === 'breathe') {
+                setBreatheMode(breatheState.mode === 'touch' ? 'auto' : 'touch');
+            }
+        }
+
+        function addStars(count) {
+            totalStars += count;
+            const el = document.getElementById('total-stars');
+            el.textContent = totalStars;
+            el.parentElement.classList.remove('animate-pop');
+            void el.parentElement.offsetWidth;
+            el.parentElement.classList.add('animate-pop');
+        }
+
+        let globalToastTimer = null;
+        function showGlobalToast(message) {
+            const toast = document.getElementById('global-toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            clearTimeout(globalToastTimer);
+            globalToastTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 3200);
+        }
+
+        async function toggleFullscreen() {
+            const docEl = document.documentElement;
+            const requestFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+            const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+
+            // 先檢查瀏覽器或目前預覽環境是否允許全螢幕
+            if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
+                showGlobalToast('目前預覽視窗受權限限制無法全螢幕，請下載檔案直接開啟或按 F11 投影');
+                return;
+            }
+
+            try {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    if (requestFs) {
+                        await requestFs.call(docEl);
+                    }
+                } else {
+                    if (exitFs) {
+                        await exitFs.call(document);
+                    }
+                }
+            } catch (e) {
+                console.warn('全螢幕切換受瀏覽器或嵌入視窗權限限制:', e);
+                showGlobalToast('目前預覽環境不支援全螢幕，實際在瀏覽器開啟或按 F11 即可全螢幕投影');
+            }
+        }
+
+        /**
+         * 切換三大訓練模式
+         */
+        function switchMode(mode) {
+            ensureAudio();
+            playPositiveSound('D5');
+            currentMode = mode;
+
+            // 停止其他模式的計時或自動迴圈
+            if (mode !== 'gonogo' && gngState.running) {
+                stopGoNoGoGame(false);
+            }
+            if (mode !== 'breathe') {
+                stopBreatheAuto();
+                resetBreatheTouch();
+            }
+
+            // 更新分頁按鈕外觀
+            document.querySelectorAll('.mode-tab').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-600');
+            });
+            const activeTab = document.getElementById(`tab-${mode}`);
+            activeTab.classList.remove('bg-white', 'text-slate-600');
+            activeTab.classList.add('bg-indigo-600', 'text-white');
+
+            // 切換面板顯示
+            document.querySelectorAll('.mode-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            document.getElementById(`mode-${mode}`).classList.remove('hidden');
+
+            // 模式專屬初始化
+            if (mode === 'gonogo') {
+                resizeGoNoGoCanvas();
+            } else if (mode === 'schulte' && !schulteState.initialized) {
+                initSchulte(3);
+            } else if (mode === 'breathe') {
+                if (breatheState.mode === 'auto') startBreatheAuto();
+            }
+
+            updateDockPrimaryButton();
+        }
+
+
+        /* =====================================================================
+           2. 模式一：停看聽捕手 (Go / No-Go 抑制控制訓練)
+           ===================================================================== */
+        const gngCanvas = document.getElementById('gng-canvas');
+        const gngCtx = gngCanvas.getContext('2d');
+
+        const gngState = {
+            running: false,
+            speed: 'slow', // slow, medium, fast
+            score: 0,
+            combo: 0,
+            mistakes: 0,
+            timeLeft: 45,
+            items: [],
+            particles: [],
+            bgStars: [],
+            lastSpawn: 0,
+            lastTime: 0,
+            timerInterval: null,
+            toastTimeout: null,
+            width: 0,
+            height: 0
+        };
+
+        const SPEED_CONFIG = {
+            slow:   { spawnInterval: 1350, speedMult: 0.75, life: 5200, maxItems: 6 },
+            medium: { spawnInterval: 1000, speedMult: 1.15, life: 4000, maxItems: 8 },
+            fast:   { spawnInterval: 760,  speedMult: 1.55, life: 3200, maxItems: 10 }
+        };
+
+        function setGoNoGoSpeed(spd) {
+            gngState.speed = spd;
+            ['slow', 'medium', 'fast'].forEach(s => {
+                const btn = document.getElementById(`speed-${s}`);
+                if (s === spd) {
+                    btn.className = 'py-2 rounded-xl bg-white text-indigo-600 shadow-sm';
+                } else {
+                    btn.className = 'py-2 rounded-xl text-slate-500';
+                }
+            });
+            playPositiveSound('E5');
+        }
+
+        function resizeGoNoGoCanvas() {
+            const wrapper = document.getElementById('gng-canvas-wrapper');
+            if (!wrapper) return;
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            gngCanvas.width = rect.width * dpr;
+            gngCanvas.height = rect.height * dpr;
+            gngCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            gngState.width = rect.width;
+            gngState.height = rect.height;
+
+            // 生成柔和背景靜態小星光
+            if (gngState.bgStars.length === 0 && rect.width > 0) {
+                for (let i = 0; i < 35; i++) {
+                    gngState.bgStars.push({
+                        x: Math.random() * rect.width,
+                        y: Math.random() * rect.height,
+                        r: Math.random() * 2 + 1,
+                        alpha: Math.random() * 0.5 + 0.2
+                    });
+                }
+            }
+        }
+
+        function showGoNoGoToast(msg, isPositive = true) {
+            const toast = document.getElementById('gng-toast');
+            toast.textContent = msg;
+            toast.className = `pointer-events-none absolute top-5 left-1/2 -translate-x-1/2 px-6 py-2.5 rounded-full font-bold text-base sm:text-lg shadow-lg transition-opacity duration-200 opacity-100 ${
+                isPositive ? 'bg-amber-100 text-amber-900 border-2 border-amber-300' : 'bg-rose-100 text-rose-800 border-2 border-rose-300'
+            }`;
+            clearTimeout(gngState.toastTimeout);
+            gngState.toastTimeout = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 1100);
+        }
+
+        function toggleGoNoGoGame() {
+            if (gngState.running) {
+                stopGoNoGoGame(true);
+            } else {
+                startGoNoGoGame();
+            }
+        }
+
+        function startGoNoGoGame() {
+            ensureAudio();
+            resizeGoNoGoCanvas();
+            gngState.running = true;
+            gngState.score = 0;
+            gngState.combo = 0;
+            gngState.mistakes = 0;
+            gngState.timeLeft = 45;
+            gngState.items = [];
+            gngState.particles = [];
+            gngState.lastSpawn = 0;
+            gngState.lastTime = performance.now();
+
+            document.getElementById('gng-score').textContent = '0';
+            document.getElementById('gng-combo').textContent = '0';
+            document.getElementById('gng-timer').textContent = '45s';
+            document.getElementById('gng-overlay').classList.add('hidden');
+            updateDockPrimaryButton();
+
+            playPositiveSound('C5');
+
+            clearInterval(gngState.timerInterval);
+            gngState.timerInterval = setInterval(() => {
+                gngState.timeLeft--;
+                document.getElementById('gng-timer').textContent = `${gngState.timeLeft}s`;
+                if (gngState.timeLeft <= 0) {
+                    stopGoNoGoGame(true);
+                }
+            }, 1000);
+        }
+
+        function stopGoNoGoGame(showSummary = true) {
+            gngState.running = false;
+            clearInterval(gngState.timerInterval);
+            updateDockPrimaryButton();
+
+            if (showSummary) {
+                const totalClicks = gngState.score + gngState.mistakes;
+                const accuracy = totalClicks === 0 ? 100 : Math.round((gngState.score / totalClicks) * 100);
+                const earnedStars = gngState.score >= 12 ? 3 : (gngState.score >= 5 ? 2 : 1);
+                addStars(earnedStars);
+                playCelebrationChime();
+
+                document.getElementById('gng-overlay-icon').textContent = accuracy >= 80 ? '🏆' : '🌟';
+                document.getElementById('gng-overlay-title').textContent = accuracy >= 80 ? '超強專注小達人！' : '很棒的專注練習！';
+                document.getElementById('gng-overlay-desc').innerHTML = '你剛剛非常認真地「停、看、聽」喔！';
+                document.getElementById('res-hits').textContent = gngState.score;
+                document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+                document.getElementById('res-stars').textContent = `+${earnedStars} ⭐`;
+                document.getElementById('gng-result-stats').classList.remove('hidden');
+                document.getElementById('gng-overlay').classList.remove('hidden');
+            }
+        }
+
+        function spawnGoNoGoItem() {
+            const cfg = SPEED_CONFIG[gngState.speed];
+            if (gngState.items.length >= cfg.maxItems) return;
+
+            // 約 65% 是目標星星 (Go)，35% 是干擾瞌睡雲 (No-Go)
+            const isTarget = Math.random() < 0.65;
+            const radius = Math.min(Math.max(gngState.width * 0.055, 42), 62); // 白板大觸控半徑
+            const padding = radius + 24;
+
+            const x = padding + Math.random() * Math.max(10, gngState.width - padding * 2);
+            const y = padding + Math.random() * Math.max(10, gngState.height - padding * 2);
+
+            const angle = Math.random() * Math.PI * 2;
+            const speed = (28 + Math.random() * 24) * cfg.speedMult;
+
+            gngState.items.push({
+                id: Math.random(),
+                isTarget,
+                x,
+                y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                radius,
+                scale: 0.1,
+                age: 0,
+                maxAge: cfg.life,
+                wobblePhase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function createParticles(x, y, color, count = 14) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+                const spd = 60 + Math.random() * 140;
+                gngState.particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd,
+                    r: 4 + Math.random() * 5,
+                    color,
+                    alpha: 1
+                });
+            }
+        }
+
+        /**
+         * 繪製可愛的五角亮晶晶星星 (Go 目標)
+         */
+        function drawStarItem(ctx, x, y, r, pulse) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(pulse, pulse);
+
+            // 柔和外發光
+            const grad = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.35);
+            grad.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+            grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.35, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 繪製圓潤星星
+            ctx.beginPath();
+            const spikes = 5;
+            const outerR = r;
+            const innerR = r * 0.52;
+            for (let i = 0; i < spikes * 2; i++) {
+                const rad = i % 2 === 0 ? outerR : innerR;
+                const a = (i * Math.PI) / spikes - Math.PI / 2;
+                const px = Math.cos(a) * rad;
+                const py = Math.sin(a) * rad;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#FACC15';
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#FEF08A';
+            ctx.stroke();
+
+            // 可愛笑臉
+            ctx.fillStyle = '#713F12';
+            ctx.beginPath();
+            ctx.arc(-r * 0.2, -r * 0.05, r * 0.08, 0, Math.PI * 2);
+            ctx.arc(r * 0.2, -r * 0.05, r * 0.08, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(0, r * 0.06, r * 0.16, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#713F12';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        /**
+         * 繪製瞌睡雲 (No-Go 干擾物)
+         */
+        function drawCloudItem(ctx, x, y, r, pulse) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(pulse, pulse);
+
+            // 雲朵輪廓
+            ctx.fillStyle = '#E2E8F0';
+            ctx.strokeStyle = '#FDA4AF'; // 淡淡粉紅邊框提示「不要點」
+            ctx.lineWidth = 4;
+
+            ctx.beginPath();
+            ctx.arc(-r * 0.42, r * 0.1, r * 0.45, 0, Math.PI * 2);
+            ctx.arc(r * 0.42, r * 0.1, r * 0.45, 0, Math.PI * 2);
+            ctx.arc(0, -r * 0.2, r * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 填滿中間接縫
+            ctx.beginPath();
+            ctx.arc(-r * 0.4, r * 0.1, r * 0.42, 0, Math.PI * 2);
+            ctx.arc(r * 0.4, r * 0.1, r * 0.42, 0, Math.PI * 2);
+            ctx.arc(0, -r * 0.18, r * 0.52, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 閉著的瞌睡眼睛
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(-r * 0.24, r * 0.02, r * 0.12, 0.1 * Math.PI, 0.9 * Math.PI);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(r * 0.24, r * 0.02, r * 0.12, 0.1 * Math.PI, 0.9 * Math.PI);
+            ctx.stroke();
+
+            // 小小的 Zzz
+            ctx.fillStyle = '#64748B';
+            ctx.font = `bold ${Math.round(r * 0.34)}px Fredoka, sans-serif`;
+            ctx.fillText('z', r * 0.45, -r * 0.35);
+
+            ctx.restore();
+        }
+
+        /**
+         * 單點觸控偵測 (Pointer Down)
+         */
+        gngCanvas.addEventListener('pointerdown', (e) => {
+            if (!gngState.running) return;
+            ensureAudio();
+
+            const rect = gngCanvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+
+            // 由最上層物件往回檢查，加大一點觸控容錯半徑 (+14px) 讓白板更好點
+            for (let i = gngState.items.length - 1; i >= 0; i--) {
+                const item = gngState.items[i];
+                const dist = Math.hypot(px - item.x, py - item.y);
+                if (dist <= item.radius + 14) {
+                    if (item.isTarget) {
+                        // 點對星星！
+                        gngState.score++;
+                        gngState.combo++;
+                        document.getElementById('gng-score').textContent = gngState.score;
+                        document.getElementById('gng-combo').textContent = gngState.combo;
+
+                        const scaleNotes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
+                        playPositiveSound(scaleNotes[gngState.combo % scaleNotes.length]);
+                        createParticles(item.x, item.y, '#FDE047', 16);
+
+                        if (gngState.combo > 0 && gngState.combo % 5 === 0) {
+                            showGoNoGoToast(`✨ 太厲害了！連續專注 ${gngState.combo} 顆！`, true);
+                        }
+                    } else {
+                        // 點到瞌睡雲（溫和提醒，不嚴厲懲罰）
+                        gngState.mistakes++;
+                        gngState.combo = 0;
+                        document.getElementById('gng-combo').textContent = '0';
+                        playGentleNudge();
+                        createParticles(item.x, item.y, '#CBD5E1', 10);
+                        showGoNoGoToast('☁️ 噓～那是瞌睡雲，讓它繼續睡覺喔！', false);
+                    }
+                    gngState.items.splice(i, 1);
+                    break;
+                }
+            }
+        });
+
+        function renderGoNoGoLoop(now) {
+            requestAnimationFrame(renderGoNoGoLoop);
+            if (currentMode !== 'gonogo') return;
+
+            const dt = Math.min((now - (gngState.lastTime || now)) / 1000, 0.1);
+            gngState.lastTime = now;
+
+            gngCtx.clearRect(0, 0, gngState.width, gngState.height);
+
+            // 繪製柔和背景星空
+            gngState.bgStars.forEach(s => {
+                gngCtx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                gngCtx.beginPath();
+                gngCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                gngCtx.fill();
+            });
+
+            if (gngState.running) {
+                const cfg = SPEED_CONFIG[gngState.speed];
+                if (now - gngState.lastSpawn > cfg.spawnInterval) {
+                    spawnGoNoGoItem();
+                    gngState.lastSpawn = now;
+                }
+
+                // 更新與繪製物件
+                for (let i = gngState.items.length - 1; i >= 0; i--) {
+                    const item = gngState.items[i];
+                    item.age += dt * 1000;
+                    item.x += item.vx * dt;
+                    item.y += item.vy * dt;
+
+                    // 邊界柔和反彈
+                    const pad = item.radius + 10;
+                    if (item.x < pad) { item.x = pad; item.vx = Math.abs(item.vx); }
+                    if (item.x > gngState.width - pad) { item.x = gngState.width - pad; item.vx = -Math.abs(item.vx); }
+                    if (item.y < pad) { item.y = pad; item.vy = Math.abs(item.vy); }
+                    if (item.y > gngState.height - pad) { item.y = gngState.height - pad; item.vy = -Math.abs(item.vy); }
+
+                    // 淡入與淡出縮放
+                    let scale = 1;
+                    if (item.age < 260) {
+                        scale = item.age / 260;
+                    } else if (item.age > item.maxAge - 350) {
+                        scale = Math.max(0, (item.maxAge - item.age) / 350);
+                    } else {
+                        scale = 1 + Math.sin(item.age * 0.005 + item.wobblePhase) * 0.05;
+                    }
+
+                    if (item.age >= item.maxAge) {
+                        gngState.items.splice(i, 1);
+                        continue;
+                    }
+
+                    if (item.isTarget) {
+                        drawStarItem(gngCtx, item.x, item.y, item.radius, scale);
+                    } else {
+                        drawCloudItem(gngCtx, item.x, item.y, item.radius, scale);
+                    }
+                }
+            }
+
+            // 更新與繪製粒子特效
+            for (let i = gngState.particles.length - 1; i >= 0; i--) {
+                const p = gngState.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.alpha -= dt * 1.8;
+                if (p.alpha <= 0) {
+                    gngState.particles.splice(i, 1);
+                    continue;
+                }
+                gngCtx.save();
+                gngCtx.globalAlpha = p.alpha;
+                gngCtx.fillStyle = p.color;
+                gngCtx.beginPath();
+                gngCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                gngCtx.fill();
+                gngCtx.restore();
+            }
+        }
+
+
+        /* =====================================================================
+           3. 模式二：數字尋寶陣 (舒爾特方格 - 視覺專注訓練)
+           ===================================================================== */
+        const schulteState = {
+            initialized: false,
+            size: 3,
+            nextNum: 1,
+            startTime: null,
+            timerInterval: null,
+            hintEnabled: true,
+            hintTimeout: null
+        };
+
+        // 柔和且高對比的馬卡龍底色（減輕視覺疲勞）
+        const TILE_PALETTE = [
+            'bg-sky-50 border-sky-200 text-sky-900',
+            'bg-amber-50 border-amber-200 text-amber-900',
+            'bg-emerald-50 border-emerald-200 text-emerald-900',
+            'bg-violet-50 border-violet-200 text-violet-900',
+            'bg-rose-50 border-rose-200 text-rose-900'
+        ];
+
+        function toggleSchulteHint() {
+            schulteState.hintEnabled = !schulteState.hintEnabled;
+            const btn = document.getElementById('btn-schulte-hint');
+            if (schulteState.hintEnabled) {
+                btn.textContent = '💡 6秒溫和提示：開';
+                btn.className = 'btn-tactile w-full py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-800 font-bold text-sm';
+                scheduleSchulteHint();
+            } else {
+                btn.textContent = '💡 6秒溫和提示：關';
+                btn.className = 'btn-tactile w-full py-2.5 rounded-2xl bg-slate-100 border-2 border-slate-200 text-slate-500 font-bold text-sm';
+                clearTimeout(schulteState.hintTimeout);
+                document.querySelectorAll('.animate-hint').forEach(el => el.classList.remove('animate-hint'));
+            }
+        }
+
+        function scheduleSchulteHint() {
+            clearTimeout(schulteState.hintTimeout);
+            document.querySelectorAll('.animate-hint').forEach(el => el.classList.remove('animate-hint'));
+            if (!schulteState.hintEnabled) return;
+
+            schulteState.hintTimeout = setTimeout(() => {
+                const targetTile = document.getElementById(`schulte-tile-${schulteState.nextNum}`);
+                if (targetTile) {
+                    targetTile.classList.add('animate-hint');
+                }
+            }, 6000);
+        }
+
+        function initSchulte(size) {
+            schulteState.initialized = true;
+            schulteState.size = size;
+            schulteState.nextNum = 1;
+            schulteState.startTime = null;
+            clearInterval(schulteState.timerInterval);
+            clearTimeout(schulteState.hintTimeout);
+
+            document.getElementById('schulte-complete').classList.add('hidden');
+            document.getElementById('schulte-next-badge').textContent = '1';
+            document.getElementById('schulte-timer').textContent = '0.0s';
+
+            // 更新難度按鈕樣式
+            [3, 4, 5].forEach(s => {
+                const btn = document.getElementById(`grid-btn-${s}`);
+                if (s === size) {
+                    btn.className = 'py-2 rounded-xl bg-white text-indigo-600 shadow-sm';
+                } else {
+                    btn.className = 'py-2 rounded-xl text-slate-500';
+                }
+            });
+
+            // 產生並洗牌數字陣列
+            const total = size * size;
+            const nums = Array.from({ length: total }, (_, i) => i + 1);
+            for (let i = nums.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [nums[i], nums[j]] = [nums[j], nums[i]];
+            }
+
+            const grid = document.getElementById('schulte-grid');
+            grid.innerHTML = '';
+            grid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+
+            const fontSizeClass = size === 3 ? 'text-4xl sm:text-6xl' : (size === 4 ? 'text-3xl sm:text-5xl' : 'text-2xl sm:text-4xl');
+
+            nums.forEach((num, idx) => {
+                const tile = document.createElement('button');
+                tile.id = `schulte-tile-${num}`;
+                const colorClass = TILE_PALETTE[idx % TILE_PALETTE.length];
+                tile.className = `btn-tactile rounded-2xl sm:rounded-3xl border-4 font-num font-bold flex items-center justify-center shadow-sm ${fontSizeClass} ${colorClass}`;
+                tile.textContent = num;
+
+                tile.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    handleSchulteTap(num, tile);
+                });
+
+                grid.appendChild(tile);
+            });
+
+            scheduleSchulteHint();
+        }
+
+        function handleSchulteTap(num, tile) {
+            ensureAudio();
+            const total = schulteState.size * schulteState.size;
+
+            if (num === schulteState.nextNum) {
+                // 第一次點擊開始計時
+                if (schulteState.nextNum === 1) {
+                    schulteState.startTime = performance.now();
+                    schulteState.timerInterval = setInterval(() => {
+                        const elapsed = ((performance.now() - schulteState.startTime) / 1000).toFixed(1);
+                        document.getElementById('schulte-timer').textContent = `${elapsed}s`;
+                    }, 100);
+                }
+
+                // 標記已完成（柔和綠色沉靜顯示，減少後續視覺干擾）
+                tile.classList.remove('animate-hint');
+                tile.className = `rounded-2xl sm:rounded-3xl border-2 border-emerald-200 bg-emerald-100/60 text-emerald-600/50 font-num font-bold flex items-center justify-center transition-all scale-95 pointer-events-none ${
+                    schulteState.size === 3 ? 'text-4xl sm:text-6xl' : (schulteState.size === 4 ? 'text-3xl sm:text-5xl' : 'text-2xl sm:text-4xl')
+                }`;
+
+                const notes = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6'];
+                playPositiveSound(notes[(num - 1) % notes.length]);
+
+                schulteState.nextNum++;
+
+                if (schulteState.nextNum > total) {
+                    // 全部完成！
+                    clearInterval(schulteState.timerInterval);
+                    clearTimeout(schulteState.hintTimeout);
+                    const finalTime = schulteState.startTime ? ((performance.now() - schulteState.startTime) / 1000).toFixed(1) : '0.0';
+                    document.getElementById('schulte-timer').textContent = `${finalTime}s`;
+                    document.getElementById('schulte-final-time').textContent = finalTime;
+                    document.getElementById('schulte-complete').classList.remove('hidden');
+                    addStars(2);
+                    playCelebrationChime();
+                } else {
+                    const badge = document.getElementById('schulte-next-badge');
+                    badge.textContent = schulteState.nextNum;
+                    badge.classList.remove('animate-pop');
+                    void badge.offsetWidth;
+                    badge.classList.add('animate-pop');
+                    scheduleSchulteHint();
+                }
+            } else if (num > schulteState.nextNum) {
+                // 點錯順序：輕輕搖晃提醒
+                playGentleNudge();
+                tile.classList.remove('animate-gentle-shake');
+                void tile.offsetWidth;
+                tile.classList.add('animate-gentle-shake');
+            }
+        }
+
+
+        /* =====================================================================
+           4. 模式三：呼吸引導球 (正念冷靜與單點長按自我調節)
+           ===================================================================== */
+        const breatheState = {
+            mode: 'touch', // 'touch' (單點長按) 或 'auto' (全班自動引導)
+            holding: false,
+            phase: 'idle', // idle, inhale, ready_exhale, exhale
+            progress: 0,   // 0 ~ 1
+            completedCycles: 0,
+            animFrame: null,
+            lastTick: 0,
+            autoTimer: 0
+        };
+
+        const orbEl = document.getElementById('breathe-orb');
+        const orbTarget = document.getElementById('breathe-orb-target');
+        const ring1 = document.getElementById('breathe-ring-1');
+        const ring2 = document.getElementById('breathe-ring-2');
+
+        function setBreatheMode(mode) {
+            ensureAudio();
+            playPositiveSound('E5');
+            breatheState.mode = mode;
+
+            const btnTouch = document.getElementById('breathe-mode-touch');
+            const btnAuto = document.getElementById('breathe-mode-auto');
+
+            if (mode === 'touch') {
+                btnTouch.className = 'py-2 rounded-xl bg-white text-teal-600 shadow-sm';
+                btnAuto.className = 'py-2 rounded-xl text-slate-500';
+                stopBreatheAuto();
+                resetBreatheTouch();
+            } else {
+                btnAuto.className = 'py-2 rounded-xl bg-white text-teal-600 shadow-sm';
+                btnTouch.className = 'py-2 rounded-xl text-slate-500';
+                resetBreatheTouch();
+                startBreatheAuto();
+            }
+            updateDockPrimaryButton();
+        }
+
+        function updateBreatheVisuals(scale, emoji, label, inst, sub, gradientClass) {
+            orbEl.style.transform = `scale(${scale})`;
+            ring1.style.transform = `scale(${0.9 + (scale - 1) * 1.4})`;
+            ring2.style.transform = `scale(${0.9 + (scale - 1) * 1.7})`;
+            document.getElementById('breathe-emoji').textContent = emoji;
+            document.getElementById('breathe-timer-text').textContent = label;
+            if (inst) document.getElementById('breathe-instruction').textContent = inst;
+            if (sub) document.getElementById('breathe-subtext').textContent = sub;
+            if (gradientClass) {
+                orbEl.className = `breath-orb w-40 h-40 sm:w-48 sm:h-48 rounded-full shadow-[0_0_50px_rgba(45,212,191,0.45)] flex flex-col items-center justify-center text-white border-4 border-white/80 ${gradientClass}`;
+            }
+        }
+
+        function recordBreathSuccess() {
+            breatheState.completedCycles++;
+            const cycleInSet = ((breatheState.completedCycles - 1) % 3) + 1;
+            document.getElementById('breathe-count').textContent = cycleInSet;
+
+            for (let i = 1; i <= 3; i++) {
+                const dot = document.getElementById(`b-dot-${i}`);
+                if (i <= cycleInSet) {
+                    dot.textContent = '🌟';
+                    dot.className = 'w-10 h-10 rounded-full bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-xl shadow-md scale-110 transition-all';
+                } else {
+                    dot.textContent = '⚪';
+                    dot.className = 'w-10 h-10 rounded-full bg-white/80 border-2 border-teal-200 flex items-center justify-center text-lg shadow-sm transition-all';
+                }
+            }
+
+            if (cycleInSet === 3) {
+                addStars(1);
+                playCelebrationChime();
+            } else {
+                playPositiveSound('G5');
+            }
+        }
+
+        function resetBreatheTouch() {
+            breatheState.holding = false;
+            breatheState.phase = 'idle';
+            breatheState.progress = 0;
+            updateBreatheVisuals(
+                1, '🫧', '按住我',
+                '輕輕按住泡泡，慢慢吸氣',
+                '手指按住中間的魔法球 4 秒鐘，不要急喔～',
+                'bg-gradient-to-tr from-teal-400 via-sky-300 to-indigo-300'
+            );
+        }
+
+        // 單點長按事件
+        orbTarget.addEventListener('pointerdown', (e) => {
+            if (breatheState.mode !== 'touch') return;
+            e.preventDefault();
+            ensureAudio();
+
+            if (breatheState.phase === 'idle' || breatheState.phase === 'exhale') {
+                breatheState.holding = true;
+                breatheState.phase = 'inhale';
+                breatheState.progress = 0;
+                breatheState.lastTick = performance.now();
+                playPositiveSound('C5');
+                runTouchBreatheLoop();
+            }
+        });
+
+        function handlePointerRelease() {
+            if (breatheState.mode !== 'touch' || !breatheState.holding) return;
+            breatheState.holding = false;
+
+            if (breatheState.phase === 'ready_exhale') {
+                // 成功吸滿 4 秒，放開進入溫和吐氣階段
+                breatheState.phase = 'exhale';
+                breatheState.lastTick = performance.now();
+                playPositiveSound('E5');
+                updateBreatheVisuals(
+                    1.55, '🌬️', '慢慢吐氣',
+                    '太棒了！嘴巴慢慢把氣吐出來～',
+                    '看著泡泡輕輕變小，身體也跟著放鬆',
+                    'bg-gradient-to-tr from-indigo-400 via-purple-300 to-sky-300'
+                );
+            } else if (breatheState.phase === 'inhale') {
+                // 太早放開（溫和鼓勵再試一次）
+                playGentleNudge();
+                breatheState.phase = 'idle';
+                breatheState.progress = 0;
+                updateBreatheVisuals(
+                    1, '🫧', '再試一次',
+                    '別急喔～再試一次，慢慢吸氣',
+                    '試著按住泡泡直到它變成紫色喔！',
+                    'bg-gradient-to-tr from-teal-400 via-sky-300 to-indigo-300'
+                );
+            }
+        }
+
+        window.addEventListener('pointerup', handlePointerRelease);
+        window.addEventListener('pointercancel', handlePointerRelease);
+
+        function runTouchBreatheLoop() {
+            if (breatheState.mode !== 'touch') return;
+            const now = performance.now();
+            const dt = (now - breatheState.lastTick) / 1000;
+            breatheState.lastTick = now;
+
+            if (breatheState.phase === 'inhale' && breatheState.holding) {
+                breatheState.progress = Math.min(1, breatheState.progress + dt / 4.0); // 4秒吸氣
+                const scale = 1 + breatheState.progress * 0.55;
+                const secLeft = Math.ceil((1 - breatheState.progress) * 4);
+
+                updateBreatheVisuals(
+                    scale, '😌', `吸氣 ${secLeft}`,
+                    '用鼻子慢慢吸氣... 按住不放',
+                    '感覺泡泡越變越大囉～',
+                    'bg-gradient-to-tr from-teal-400 via-emerald-300 to-sky-300'
+                );
+
+                if (breatheState.progress >= 1) {
+                    breatheState.phase = 'ready_exhale';
+                    playPositiveSound('A5');
+                    updateBreatheVisuals(
+                        1.55, '✨', '請放開手',
+                        '吸飽氣囉！現在輕輕放開手指',
+                        '準備慢慢把氣吐出來',
+                        'bg-gradient-to-tr from-violet-400 via-indigo-400 to-sky-300'
+                    );
+                }
+                requestAnimationFrame(runTouchBreatheLoop);
+            } else if (breatheState.phase === 'exhale') {
+                breatheState.progress = Math.max(0, breatheState.progress - dt / 4.0); // 4秒吐氣
+                const scale = 1 + breatheState.progress * 0.55;
+                const secLeft = Math.max(1, Math.ceil(breatheState.progress * 4));
+
+                orbEl.style.transform = `scale(${scale})`;
+                ring1.style.transform = `scale(${0.9 + (scale - 1) * 1.4})`;
+                ring2.style.transform = `scale(${0.9 + (scale - 1) * 1.7})`;
+                document.getElementById('breathe-timer-text').textContent = `吐氣 ${secLeft}`;
+
+                if (breatheState.progress <= 0) {
+                    breatheState.phase = 'idle';
+                    recordBreathSuccess();
+                    updateBreatheVisuals(
+                        1, '😊', '做得好！',
+                        '完成一次深呼吸！準備好再按住我',
+                        '肩膀放輕鬆，心情越來越平靜囉',
+                        'bg-gradient-to-tr from-teal-400 via-sky-300 to-indigo-300'
+                    );
+                } else {
+                    requestAnimationFrame(runTouchBreatheLoop);
+                }
+            } else if (breatheState.phase === 'ready_exhale') {
+                // 等待使用者放開手指
+                requestAnimationFrame(runTouchBreatheLoop);
+            }
+        }
+
+        // 自動全班呼吸引導 (4秒吸 -> 2秒停留 -> 4秒吐)
+        let autoBreatheActive = false;
+        function startBreatheAuto() {
+            autoBreatheActive = true;
+            breatheState.autoTimer = 0;
+            breatheState.lastTick = performance.now();
+            requestAnimationFrame(runAutoBreatheLoop);
+        }
+
+        function stopBreatheAuto() {
+            autoBreatheActive = false;
+        }
+
+        function runAutoBreatheLoop(now) {
+            if (!autoBreatheActive || currentMode !== 'breathe') return;
+            const dt = Math.min((now - breatheState.lastTick) / 1000, 0.1);
+            breatheState.lastTick = now;
+
+            const prevTimer = breatheState.autoTimer;
+            breatheState.autoTimer = (breatheState.autoTimer + dt) % 10; // 10秒一循環
+            const t = breatheState.autoTimer;
+
+            if (t < 4) {
+                // 0~4秒：吸氣
+                if (prevTimer >= 4 || prevTimer === 0) playPositiveSound('C5');
+                const p = t / 4;
+                updateBreatheVisuals(
+                    1 + p * 0.55, '😌', `吸氣 ${Math.ceil(4 - t)}`,
+                    '全班一起：用鼻子慢慢吸氣',
+                    '跟著魔法球一起變大～',
+                    'bg-gradient-to-tr from-teal-400 via-emerald-300 to-sky-300'
+                );
+            } else if (t < 6) {
+                // 4~6秒：輕輕停留
+                if (prevTimer < 4) playPositiveSound('G5');
+                updateBreatheVisuals(
+                    1.55, '✨', `停留 ${Math.ceil(6 - t)}`,
+                    '輕輕停住，感受身體很平靜',
+                    '肩膀放輕鬆喔～',
+                    'bg-gradient-to-tr from-violet-400 via-indigo-400 to-sky-300'
+                );
+            } else {
+                // 6~10秒：吐氣
+                if (prevTimer < 6) playPositiveSound('E5');
+                const p = 1 - (t - 6) / 4;
+                updateBreatheVisuals(
+                    1 + p * 0.55, '🌬️', `吐氣 ${Math.ceil(10 - t)}`,
+                    '用嘴巴慢慢把氣吐出來',
+                    '把煩躁通通吹走囉～',
+                    'bg-gradient-to-tr from-sky-400 via-indigo-300 to-teal-300'
+                );
+            }
+
+            // 每完成一個 10 秒循環記一次
+            if (prevTimer > t && prevTimer > 9) {
+                recordBreathSuccess();
+            }
+
+            requestAnimationFrame(runAutoBreatheLoop);
+        }
+
+
+        /* =====================================================================
+           5. 系統啟動與視窗縮放監聽
+           ===================================================================== */
+        window.addEventListener('resize', () => {
+            if (currentMode === 'gonogo') {
+                resizeGoNoGoCanvas();
+            }
+        });
+
+        window.onload = function () {
+            resizeGoNoGoCanvas();
+            requestAnimationFrame(renderGoNoGoLoop);
+        };
+    </script>
+</body>
+</html>
