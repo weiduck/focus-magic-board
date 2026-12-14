@@ -110,10 +110,58 @@
     <!-- 主要互動區域：上方不擺放按鈕列，保留最大 4:3 投影互動空間 -->
     <main class="flex-1 relative overflow-hidden p-2.5 sm:p-4 flex flex-col min-h-0">
 
+
+        <!-- =========================================================
+             首頁：選擇遊戲
+             ========================================================= -->
+        <section id="mode-home" class="mode-panel flex-1 flex flex-col h-full min-h-0 gap-3 sm:gap-4">
+            <div class="flex-none text-center pt-1">
+                <h1 class="text-2xl sm:text-4xl font-black text-slate-800">✨ 專注力魔法板</h1>
+                <p class="text-sm sm:text-lg text-slate-500 font-medium mt-1">今天想玩哪一個？點一下就開始</p>
+            </div>
+            <div class="flex-1 min-h-0 grid grid-cols-2 md:grid-cols-3 grid-rows-3 md:grid-rows-2 gap-3 sm:gap-4">
+                <button id="home-card-gonogo" onclick="switchMode('gonogo')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-indigo-100 to-violet-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
+                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🎯</span>
+                    <span class="text-lg sm:text-2xl font-black text-slate-800">停看聽捕手</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">看到星星就點，看到炸彈要忍住</span>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-indigo-700">抑制控制</span>
+                </button>
+                <button id="home-card-schulte" onclick="switchMode('schulte')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-sky-100 to-cyan-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
+                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🔢</span>
+                    <span class="text-lg sm:text-2xl font-black text-slate-800">數字尋寶</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">照順序找出 1、2、3…</span>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-sky-700">專注搜尋</span>
+                </button>
+                <button id="home-card-breathe" onclick="switchMode('breathe')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-teal-100 to-emerald-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
+                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🫧</span>
+                    <span class="text-lg sm:text-2xl font-black text-slate-800">呼吸引導球</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">跟著球一起吸氣、吐氣</span>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-teal-700">自我調節</span>
+                </button>
+                <button id="home-card-memory" onclick="switchMode('memory')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-emerald-100 to-lime-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
+                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🐸</span>
+                    <span class="text-lg sm:text-2xl font-black text-slate-800">青蛙跳石頭</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">記住青蛙跳的路線，再跳一次</span>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-emerald-700">工作記憶</span>
+                </button>
+                <button id="home-card-switch" onclick="switchMode('switch')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-amber-100 to-rose-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
+                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🔄</span>
+                    <span class="text-lg sm:text-2xl font-black text-slate-800">變變分類</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">規則會變！看清楚再丟進籃子</span>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-amber-700">認知彈性</span>
+                </button>
+                <button id="home-card-traffic" onclick="switchMode('traffic')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-lime-100 to-sky-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
+                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🚦</span>
+                    <span class="text-lg sm:text-2xl font-black text-slate-800">紅綠燈烏龜</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">綠燈按住走，紅燈馬上放手</span>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/80 text-xs sm:text-sm font-bold text-lime-700">停止訊號</span>
+                </button>
+            </div>
+        </section>
         <!-- =========================================================
              模式一：停看聽捕手 (Go / No-Go 抑制控制與選擇性專注)
              ========================================================= -->
-        <section id="mode-gonogo" class="mode-panel flex-1 flex flex-col h-full min-h-0">
+        <section id="mode-gonogo" class="mode-panel hidden flex-1 flex flex-col h-full min-h-0">
             <!-- 滿版遊戲畫布容器 -->
             <div id="gng-canvas-wrapper" class="flex-1 relative bg-gradient-to-b from-sky-900 via-indigo-950 to-slate-900 rounded-3xl shadow-inner overflow-hidden border-4 border-white">
                 <canvas id="gng-canvas"></canvas>
@@ -332,8 +380,12 @@
     <!-- 底部精簡單行工具列（適合 4:3 電子白板操作，低干擾、好點擊） -->
     <footer class="flex-none bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 sm:px-5 flex items-center justify-between gap-2 z-20 shadow-[0_-4px_12px_rgba(15,23,42,0.05)]">
         <!-- 左側：三大模式切換 -->
-        <nav class="flex items-center bg-slate-100 p-1 rounded-2xl gap-1 border border-slate-200/70" aria-label="訓練模式切換">
-            <button id="tab-gonogo" onclick="switchMode('gonogo')" class="mode-tab btn-tactile px-2.5 py-2 lg:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-indigo-600 text-white">
+        <div class="flex items-center gap-1.5">
+        <button id="tab-home" onclick="switchMode('home')" class="btn-tactile px-3 py-2 lg:px-4 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-indigo-600 text-white" title="回到選遊戲首頁">
+            <span>🏠</span><span class="hidden lg:inline">首頁</span>
+        </button>
+        <nav id="mode-tabs" class="flex items-center bg-slate-100 p-1 rounded-2xl gap-1 border border-slate-200/70" aria-label="訓練模式切換">
+            <button id="tab-gonogo" onclick="switchMode('gonogo')" class="mode-tab btn-tactile px-2.5 py-2 lg:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
                 <span>🎯</span><span>捕手</span>
             </button>
             <button id="tab-schulte" onclick="switchMode('schulte')" class="mode-tab btn-tactile px-2.5 py-2 lg:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
@@ -352,6 +404,7 @@
                 <span>🚦</span><span>紅綠燈</span>
             </button>
         </nav>
+        </div>
 
         <!-- 中央：目前模式專屬的單一主要按鈕 -->
         <button id="dock-primary-btn" onclick="handleDockPrimaryAction()" class="btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base whitespace-nowrap">
@@ -381,6 +434,9 @@
             </div>
 
             <!-- 模式一設定：速度 -->
+            <div id="setting-home-hint" class="hidden text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                先在首頁選一個遊戲，這裡就會出現那個遊戲的難度設定。
+            </div>
             <div id="setting-group-gonogo" class="space-y-2">
                 <div class="text-sm font-bold text-slate-500">🎯 停看聽捕手：移動速度</div>
                 <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
@@ -526,7 +582,7 @@
         /* =====================================================================
            1. 全域狀態、音效引擎 (Tone.js) 與輔助功能
            ===================================================================== */
-        let currentMode = 'gonogo';
+        let currentMode = 'home';
         let totalStars = 0;
         let soundEnabled = true;
         let synthMarimba = null;
@@ -613,6 +669,8 @@
             ['gonogo', 'schulte', 'breathe', 'memory', 'switch', 'traffic'].forEach(m => {
                 document.getElementById(`setting-group-${m}`).classList.toggle('hidden', m !== currentMode);
             });
+            const homeHint = document.getElementById('setting-home-hint');
+            if (homeHint) homeHint.classList.toggle('hidden', currentMode !== 'home');
             document.getElementById('settings-modal').classList.remove('hidden');
         }
 
@@ -626,6 +684,11 @@
         function updateDockPrimaryButton() {
             const btn = document.getElementById('dock-primary-btn');
             if (!btn) return;
+            btn.classList.remove('invisible');
+            if (currentMode === 'home') {
+                btn.classList.add('invisible');
+                return;
+            }
             if (currentMode === 'gonogo') {
                 btn.textContent = gngState.running ? '⏹ 結束本次' : '▶ 開始挑戰';
                 btn.className = `btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl font-bold text-sm sm:text-base whitespace-nowrap text-white ${
@@ -733,9 +796,19 @@
                 btn.classList.remove('bg-indigo-600', 'text-white');
                 btn.classList.add('bg-white', 'text-slate-600');
             });
+            const homeBtn = document.getElementById('tab-home');
+            homeBtn.classList.toggle('bg-indigo-600', mode === 'home');
+            homeBtn.classList.toggle('text-white', mode === 'home');
+            homeBtn.classList.toggle('bg-slate-100', mode !== 'home');
+            homeBtn.classList.toggle('text-slate-700', mode !== 'home');
             const activeTab = document.getElementById(`tab-${mode}`);
-            activeTab.classList.remove('bg-white', 'text-slate-600');
-            activeTab.classList.add('bg-indigo-600', 'text-white');
+            if (activeTab && mode !== 'home') {
+                activeTab.classList.remove('bg-white', 'text-slate-600');
+                activeTab.classList.add('bg-indigo-600', 'text-white');
+            }
+            try {
+                history.replaceState(null, '', mode === 'home' ? location.pathname + location.search : '#' + mode);
+            } catch (e) {}
 
             // 切換面板顯示
             document.querySelectorAll('.mode-panel').forEach(panel => {
@@ -2147,8 +2220,19 @@
             renderBreatheSec();
             resetBreatheTouch();
             initExtraGames();
+            const startMode = (location.hash || '').slice(1);
+            if (['gonogo', 'schulte', 'breathe', 'memory', 'switch', 'traffic'].includes(startMode)) {
+                switchMode(startMode);
+            } else {
+                updateDockPrimaryButton();
+            }
             requestAnimationFrame(renderGoNoGoLoop);
         };
+
+        window.addEventListener('hashchange', () => {
+            const m = (location.hash || '').slice(1) || 'home';
+            if (m !== currentMode && ['home', 'gonogo', 'schulte', 'breathe', 'memory', 'switch', 'traffic'].includes(m)) switchMode(m);
+        });
     </script>
 </body>
 </html>

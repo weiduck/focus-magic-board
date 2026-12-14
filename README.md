@@ -21,6 +21,9 @@
 
 線上玩：https://weiduck.github.io/focus-magic-board/
 
+打開會先看到**選遊戲首頁**（六張大卡片），點一下就進遊戲；底部 🏠 回首頁。
+也可以直接開某個遊戲：網址後面加 `#gonogo`、`#schulte`、`#breathe`、`#memory`、`#switch`、`#traffic`（例：`…/focus-magic-board/#memory`），適合做成書籤。
+
 **需要網路**：Tailwind、Tone.js（音效）、Google Fonts 都從 CDN 載入。
 
 ## 資料
