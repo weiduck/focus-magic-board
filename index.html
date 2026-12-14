@@ -284,7 +284,10 @@
                 <span>答對 <span id="sw-correct" class="font-num text-emerald-600">0</span></span>
             </div>
             <div id="sw-rule" class="px-8 py-3 rounded-3xl bg-white border-4 border-slate-200 text-3xl sm:text-5xl font-black text-slate-700 shadow-md">按「開始」</div>
-            <div id="sw-card" class="w-36 h-36 sm:w-48 sm:h-48 rounded-3xl bg-white border-4 border-slate-200 shadow-xl flex items-center justify-center text-8xl sm:text-9xl leading-none">❔</div>
+            <div class="flex flex-col items-center gap-2">
+                <div id="sw-card" class="w-36 h-36 sm:w-48 sm:h-48 rounded-3xl bg-white border-4 border-slate-200 shadow-xl flex items-center justify-center text-8xl sm:text-9xl leading-none">❔</div>
+                <div id="sw-timebar-wrap" class="invisible w-48 sm:w-60 h-3 rounded-full bg-slate-200 overflow-hidden"><div id="sw-timebar" class="h-full rounded-full" style="width:0%"></div></div>
+            </div>
             <div class="w-full grid grid-cols-2 gap-4 sm:gap-8">
                 <button id="sw-bin-0" onclick="handleSwitchTap(0)" class="btn-tactile h-36 sm:h-44 rounded-3xl bg-white border-4 border-slate-200 flex flex-col items-center justify-center">
                     <span class="text-7xl sm:text-8xl leading-none" style="color:#ef4444">★</span>
@@ -460,11 +463,24 @@
 
             <!-- 模式五設定 -->
             <div id="setting-group-switch" class="hidden space-y-2">
-                <div class="text-sm font-bold text-slate-500">🔄 變變分類：規則多久換一次</div>
+                <div class="text-sm font-bold text-slate-500">🔄 變變分類：難度</div>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setSwitchLevel(1)" id="sw-level-1" class="py-2 rounded-xl">基礎</button>
+                    <button onclick="setSwitchLevel(2)" id="sw-level-2" class="py-2 rounded-xl">進階</button>
+                    <button onclick="setSwitchLevel(3)" id="sw-level-3" class="py-2 rounded-xl">挑戰</button>
+                </div>
+                <div id="sw-level-desc" class="text-xs text-slate-500 px-1"></div>
+                <div class="text-sm font-bold text-slate-500 pt-1">規則多久換一次</div>
                 <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
                     <button onclick="setSwitchEvery(6)" id="sw-every-6" class="py-2 rounded-xl">每 6 張</button>
                     <button onclick="setSwitchEvery(3)" id="sw-every-3" class="py-2 rounded-xl">每 3 張</button>
-                    <button onclick="setSwitchEvery(0)" id="sw-every-0" class="py-2 rounded-xl">隨機（挑戰）</button>
+                    <button onclick="setSwitchEvery(0)" id="sw-every-0" class="py-2 rounded-xl">隨機</button>
+                </div>
+                <div class="text-sm font-bold text-slate-500 pt-1">一局幾張</div>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setSwitchTotal(10)" id="sw-total-10" class="py-2 rounded-xl">10 張</button>
+                    <button onclick="setSwitchTotal(20)" id="sw-total-20" class="py-2 rounded-xl">20 張</button>
+                    <button onclick="setSwitchTotal(30)" id="sw-total-30" class="py-2 rounded-xl">30 張</button>
                 </div>
             </div>
 
@@ -1809,37 +1825,86 @@
         }
 
         /* =====================================================================
-           4d. 模式五：變變分類（DCCS 規則轉換）
+           4d. 模式五：變變分類（DCCS 規則轉換：相同／不同 × 顏色／形狀）
            ===================================================================== */
         const SW_RED = '#ef4444', SW_BLUE = '#3b82f6';
-        const swState = { every: loadPref('swEvery', 6), running: false, accepting: false, total: 20, index: 0, correct: 0, rule: 'color', sinceSwitch: 0, card: null };
+        // 左籃＝紅色星星，右籃＝藍色愛心
+        const SW_BIN = [{ color: 'red', shape: '★' }, { color: 'blue', shape: '♥' }];
+        const SW_RULES = {
+            sameColor: { label: '＝ 相同顏色', cls: 'bg-rose-100 border-rose-400 text-rose-700 border-solid', toast: '相同顏色' },
+            sameShape: { label: '＝ 相同形狀', cls: 'bg-amber-100 border-amber-400 text-amber-700 border-solid', toast: '相同形狀' },
+            diffColor: { label: '≠ 不同顏色', cls: 'bg-white border-rose-500 text-rose-700 border-dashed', toast: '不同顏色' },
+            diffShape: { label: '≠ 不同形狀', cls: 'bg-white border-amber-500 text-amber-700 border-dashed', toast: '不同形狀' }
+        };
+        const SW_LEVELS = {
+            1: { rules: ['sameColor', 'sameShape'], limit: 0, desc: '基礎：只有「相同顏色」「相同形狀」，不限時間。' },
+            2: { rules: ['sameColor', 'sameShape', 'diffColor', 'diffShape'], limit: 0, desc: '進階：再加「不同顏色」「不同形狀」，四種規則輪流，不限時間。' },
+            3: { rules: ['sameColor', 'sameShape', 'diffColor', 'diffShape'], limit: 4000, desc: '挑戰：四種規則，每張要在 4 秒內丟進籃子。' }
+        };
+        const swState = {
+            level: loadPref('swLevel', 1), every: loadPref('swEvery', 6), total: loadPref('swTotal', 20),
+            running: false, accepting: false, index: 0, correct: 0, rule: 'sameColor', sinceSwitch: 0, card: null,
+            timer: null, cardShownAt: 0, timerRaf: null
+        };
 
+        function setSwitchLevel(n) {
+            swState.level = n; savePref('swLevel', n);
+            markOption('sw-level-', [1, 2, 3], n);
+            document.getElementById('sw-level-desc').textContent = SW_LEVELS[n].desc;
+            playPositiveSound('E5');
+        }
         function setSwitchEvery(n) {
             swState.every = n; savePref('swEvery', n);
             markOption('sw-every-', [6, 3, 0], n);
             playPositiveSound('E5');
         }
+        function setSwitchTotal(n) {
+            swState.total = n; savePref('swTotal', n);
+            markOption('sw-total-', [10, 20, 30], n);
+            if (!swState.running) document.getElementById('sw-total').textContent = n;
+            playPositiveSound('E5');
+        }
         function renderSwRule(animate) {
             const el = document.getElementById('sw-rule');
-            if (swState.rule === 'color') {
-                el.textContent = '🎨 比顏色';
-                el.className = 'px-8 py-3 rounded-3xl bg-rose-100 border-4 border-rose-300 text-3xl sm:text-5xl font-black text-rose-700 shadow-md';
-            } else {
-                el.textContent = '🔷 比形狀';
-                el.className = 'px-8 py-3 rounded-3xl bg-amber-100 border-4 border-amber-300 text-3xl sm:text-5xl font-black text-amber-700 shadow-md';
-            }
-            if (animate) { el.classList.add('animate-pop'); }
+            const r = SW_RULES[swState.rule];
+            el.textContent = r.label;
+            el.className = `px-8 py-3 rounded-3xl border-4 text-3xl sm:text-5xl font-black shadow-md ${r.cls}`;
+            if (animate) { el.classList.remove('animate-pop'); void el.offsetWidth; el.classList.add('animate-pop'); }
+        }
+        function swAnswer(card, rule) {
+            const attr = rule.endsWith('Color') ? 'color' : 'shape';
+            const same = rule.startsWith('same');
+            const matchIdx = SW_BIN[0][attr] === card[attr] ? 0 : 1;
+            return same ? matchIdx : 1 - matchIdx;
+        }
+        function clearSwTimer() {
+            clearTimeout(swState.timer); swState.timer = null;
+            cancelAnimationFrame(swState.timerRaf);
+            const bar = document.getElementById('sw-timebar');
+            if (bar) bar.style.width = '0%';
+        }
+        function runSwTimebar() {
+            const lim = SW_LEVELS[swState.level].limit;
+            const bar = document.getElementById('sw-timebar');
+            if (!lim || !swState.accepting) return;
+            const left = Math.max(0, 1 - (performance.now() - swState.cardShownAt) / lim);
+            bar.style.width = `${left * 100}%`;
+            bar.style.backgroundColor = left > 0.35 ? '#10b981' : '#f59e0b';
+            swState.timerRaf = requestAnimationFrame(runSwTimebar);
         }
         function startSwitch() {
             hideResultCard('sw-result');
-            Object.assign(swState, { running: true, index: 0, correct: 0, rule: Math.random() < 0.5 ? 'color' : 'shape', sinceSwitch: 0 });
+            const rules = SW_LEVELS[swState.level].rules;
+            Object.assign(swState, { running: true, index: 0, correct: 0, rule: rules[Math.floor(Math.random() * rules.length)], sinceSwitch: 0 });
             document.getElementById('sw-total').textContent = swState.total;
             document.getElementById('sw-correct').textContent = 0;
+            document.getElementById('sw-timebar-wrap').classList.toggle('invisible', !SW_LEVELS[swState.level].limit);
             renderSwRule(true);
             updateDockPrimaryButton();
             nextSwCard();
         }
         function stopSwitch() {
+            clearSwTimer();
             swState.running = false; swState.accepting = false;
             document.getElementById('sw-rule').textContent = '按「開始」';
             document.getElementById('sw-rule').className = 'px-8 py-3 rounded-3xl bg-white border-4 border-slate-200 text-3xl sm:text-5xl font-black text-slate-700 shadow-md';
@@ -1847,20 +1912,24 @@
             updateDockPrimaryButton();
         }
         function nextSwCard() {
+            if (!swState.running) return;
             if (swState.index >= swState.total) return finishSwitch();
-            // 判斷是否換規則
+            const rules = SW_LEVELS[swState.level].rules;
             const shouldSwitch = swState.index > 0 && (swState.every > 0
                 ? swState.sinceSwitch >= swState.every
                 : (swState.sinceSwitch >= 2 && Math.random() < 0.4));
             if (shouldSwitch) {
-                swState.rule = swState.rule === 'color' ? 'shape' : 'color';
+                const others = rules.filter(r => r !== swState.rule);
+                swState.rule = others[Math.floor(Math.random() * others.length)];
                 swState.sinceSwitch = 0;
                 renderSwRule(true);
                 playPositiveSound('A5');
-                showGlobalToast(swState.rule === 'color' ? '規則換了！現在比顏色 🎨' : '規則換了！現在比形狀 🔷');
+                showGlobalToast(`規則換了！現在：${SW_RULES[swState.rule].toast}`);
             }
-            // 衝突卡：紅愛心或藍星星（顏色和形狀指向不同籃子）
-            const card = Math.random() < 0.5 ? { shape: '♥', color: 'red' } : { shape: '★', color: 'blue' };
+            // 基礎難度多出衝突卡（紅愛心、藍星星）；也混入和籃子一樣的卡
+            const conflict = Math.random() < (swState.level === 1 ? 0.75 : 0.6);
+            const pool = conflict ? [{ shape: '♥', color: 'red' }, { shape: '★', color: 'blue' }] : [{ shape: '★', color: 'red' }, { shape: '♥', color: 'blue' }];
+            const card = pool[Math.floor(Math.random() * 2)];
             swState.card = card;
             swState.index++; swState.sinceSwitch++;
             document.getElementById('sw-index').textContent = swState.index;
@@ -1868,15 +1937,21 @@
             el.innerHTML = `<span style="color:${card.color === 'red' ? SW_RED : SW_BLUE}">${card.shape}</span>`;
             el.classList.remove('animate-pop'); void el.offsetWidth; el.classList.add('animate-pop');
             swState.accepting = true;
+            const lim = SW_LEVELS[swState.level].limit;
+            if (lim) {
+                swState.cardShownAt = performance.now();
+                swState.timer = setTimeout(() => handleSwitchTap(-1), lim);
+                runSwTimebar();
+            }
         }
         function handleSwitchTap(bin) {
             if (!swState.running || !swState.accepting) return;
             ensureAudio();
             swState.accepting = false;
-            const c = swState.card;
-            const answer = swState.rule === 'color' ? (c.color === 'red' ? 0 : 1) : (c.shape === '★' ? 0 : 1);
-            const btn = document.getElementById(`sw-bin-${bin}`);
+            clearSwTimer();
+            const answer = swAnswer(swState.card, swState.rule);
             if (bin === answer) {
+                const btn = document.getElementById(`sw-bin-${bin}`);
                 swState.correct++;
                 document.getElementById('sw-correct').textContent = swState.correct;
                 playPositiveSound('E5');
@@ -1884,18 +1959,25 @@
                 setTimeout(() => { btn.classList.remove('border-emerald-400'); nextSwCard(); }, 350);
             } else {
                 playGentleNudge();
-                btn.classList.remove('animate-gentle-shake'); void btn.offsetWidth; btn.classList.add('animate-gentle-shake');
+                if (bin >= 0) {
+                    const btn = document.getElementById(`sw-bin-${bin}`);
+                    btn.classList.remove('animate-gentle-shake'); void btn.offsetWidth; btn.classList.add('animate-gentle-shake');
+                } else {
+                    showGlobalToast('時間到～沒關係，看下一張');
+                }
                 const right = document.getElementById(`sw-bin-${answer}`);
                 right.classList.add('animate-hint');
                 setTimeout(() => { right.classList.remove('animate-hint'); nextSwCard(); }, 900);
             }
         }
         function finishSwitch() {
+            clearSwTimer();
             swState.running = false; swState.accepting = false; updateDockPrimaryButton();
             const stars = swState.correct >= swState.total * 0.75 ? 2 : 1;
+            const lvName = { 1: '基礎', 2: '進階', 3: '挑戰' }[swState.level];
             showResultCard('sw-result', {
                 emoji: '🔄', title: '分類完成！',
-                body: `${swState.total} 張答對 <strong class="font-num text-2xl text-emerald-600">${swState.correct}</strong> 張`,
+                body: `${lvName}・${swState.total} 張答對 <strong class="font-num text-2xl text-emerald-600">${swState.correct}</strong> 張`,
                 stars, again: startSwitch
             });
         }
@@ -2042,6 +2124,10 @@
             markOption('mem-speed-', ['slow', 'medium', 'fast'], memState.speed);
             memState.len = memState.start; updateMemLabels();
             markOption('sw-every-', [6, 3, 0], swState.every);
+            markOption('sw-total-', [10, 20, 30], swState.total);
+            document.getElementById('sw-total').textContent = swState.total;
+            markOption('sw-level-', [1, 2, 3], swState.level);
+            document.getElementById('sw-level-desc').textContent = SW_LEVELS[swState.level].desc;
             markOption('tr-yellow-', ['on', 'off'], trState.yellow ? 'on' : 'off');
             markOption('tr-speed-', ['slow', 'medium', 'fast'], trState.speed);
         }
