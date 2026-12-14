@@ -328,7 +328,9 @@
              ========================================================= -->
         <section id="mode-switch" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-amber-50 via-rose-50 to-indigo-100 border-4 border-white shadow-inner p-3 sm:p-5">
             <div class="w-full flex items-center justify-between text-sm sm:text-base font-bold text-slate-600">
-                <span>第 <span id="sw-index" class="font-num">0</span>/<span id="sw-total" class="font-num">20</span> 張</span>
+                <span id="sw-count-wrap">第 <span id="sw-index" class="font-num">0</span>/<span id="sw-total" class="font-num">20</span> 張</span>
+                <span id="sw-clock-wrap" class="hidden px-3 py-1 rounded-2xl bg-white border-2 border-amber-300 text-amber-700 text-lg sm:text-2xl">⏱️ 剩 <span id="sw-clock" class="font-num">60</span> 秒</span>
+                <span id="sw-best-wrap" class="hidden">🏆 最高 <span id="sw-best" class="font-num text-amber-600">0</span></span>
                 <span>答對 <span id="sw-correct" class="font-num text-emerald-600">0</span></span>
             </div>
             <div id="sw-rule" class="px-8 py-3 rounded-3xl bg-white border-4 border-slate-200 text-3xl sm:text-5xl font-black text-slate-700 shadow-md">按「開始」</div>
@@ -502,14 +504,28 @@
                     <button onclick="setSwitchBins(2)" id="sw-bins-2" class="py-2 rounded-xl">2 個籃子</button>
                     <button onclick="setSwitchBins(4)" id="sw-bins-4" class="py-2 rounded-xl">4 個籃子</button>
                 </div>
+                <div class="text-sm font-bold text-slate-500 pt-1">玩法</div>
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setSwitchPlay('count')" id="sw-play-count" class="py-2 rounded-xl">固定張數</button>
+                    <button onclick="setSwitchPlay('timed')" id="sw-play-timed" class="py-2 rounded-xl">⏱️ 計時挑戰</button>
+                </div>
+                <div id="sw-timed-row" class="space-y-2">
+                    <div class="text-xs text-slate-500 px-1">計時挑戰：時間內答對越多越好，答錯會停一下看正確答案；每台白板分開記最高紀錄。</div>
+                    <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                        <button onclick="setSwitchSec(30)" id="sw-sec-30" class="py-2 rounded-xl">30 秒</button>
+                        <button onclick="setSwitchSec(60)" id="sw-sec-60" class="py-2 rounded-xl">60 秒</button>
+                        <button onclick="setSwitchSec(90)" id="sw-sec-90" class="py-2 rounded-xl">90 秒</button>
+                    </div>
+                    <button onclick="resetSwitchBest()" class="w-full py-2 rounded-xl bg-white border border-slate-200 text-slate-500 text-sm font-bold">清除這個設定的最高紀錄</button>
+                </div>
                 <div class="text-sm font-bold text-slate-500 pt-1">規則多久換一次</div>
                 <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
                     <button onclick="setSwitchEvery(6)" id="sw-every-6" class="py-2 rounded-xl">每 6 張</button>
                     <button onclick="setSwitchEvery(3)" id="sw-every-3" class="py-2 rounded-xl">每 3 張</button>
                     <button onclick="setSwitchEvery(0)" id="sw-every-0" class="py-2 rounded-xl">隨機</button>
                 </div>
-                <div class="text-sm font-bold text-slate-500 pt-1">一局幾張</div>
-                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                <div id="sw-total-label" class="text-sm font-bold text-slate-500 pt-1">一局幾張</div>
+                <div id="sw-total-row" class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
                     <button onclick="setSwitchTotal(10)" id="sw-total-10" class="py-2 rounded-xl">10 張</button>
                     <button onclick="setSwitchTotal(20)" id="sw-total-20" class="py-2 rounded-xl">20 張</button>
                     <button onclick="setSwitchTotal(30)" id="sw-total-30" class="py-2 rounded-xl">30 張</button>
@@ -1895,7 +1911,7 @@
             3: { rules: ['sameColor', 'sameShape', 'diffColor', 'diffShape'], limit: 4000, desc: '挑戰：四種規則，每張要在 4 秒內丟進籃子。' }
         };
         const swState = {
-            level: loadPref('swLevel', 1), bins: loadPref('swBins', 2), every: loadPref('swEvery', 6), total: loadPref('swTotal', 20),
+            level: loadPref('swLevel', 1), bins: loadPref('swBins', 2), play: loadPref('swPlay', 'count'), sec: loadPref('swSec', 60), clockEnd: 0, clockInt: null, tries: 0, every: loadPref('swEvery', 6), total: loadPref('swTotal', 20),
             running: false, accepting: false, index: 0, correct: 0, rule: 'sameColor', sinceSwitch: 0, card: null,
             timer: null, cardShownAt: 0, timerRaf: null
         };
@@ -1929,13 +1945,51 @@
             if (swState.running) stopSwitch();
             swState.bins = n; savePref('swBins', n);
             markOption('sw-bins-', [2, 4], n);
-            renderSwBins(); renderSwLevelDesc();
+            renderSwBins(); renderSwLevelDesc(); renderSwPlay();
             playPositiveSound('E5');
+        }
+        function swBestKey() { return `swBest.${swState.sec}.${swState.bins}.${swState.level}`; }
+        function renderSwPlay() {
+            const timed = swState.play === 'timed';
+            markOption('sw-play-', ['count', 'timed'], swState.play);
+            markOption('sw-sec-', [30, 60, 90], swState.sec);
+            document.getElementById('sw-timed-row').classList.toggle('hidden', !timed);
+            document.getElementById('sw-total-label').classList.toggle('hidden', timed);
+            document.getElementById('sw-total-row').classList.toggle('hidden', timed);
+            document.getElementById('sw-count-wrap').classList.toggle('hidden', timed);
+            document.getElementById('sw-clock-wrap').classList.toggle('hidden', !timed);
+            document.getElementById('sw-best-wrap').classList.toggle('hidden', !timed);
+            if (!swState.running) document.getElementById('sw-clock').textContent = swState.sec;
+            document.getElementById('sw-best').textContent = loadPref(swBestKey(), 0);
+        }
+        function setSwitchPlay(m) {
+            if (swState.running) stopSwitch();
+            swState.play = m; savePref('swPlay', m);
+            renderSwPlay();
+        }
+        function setSwitchSec(n) {
+            if (swState.running) stopSwitch();
+            swState.sec = n; savePref('swSec', n);
+            renderSwPlay();
+        }
+        function resetSwitchBest() {
+            try { localStorage.removeItem('focusBoard.' + swBestKey()); } catch (e) {}
+            renderSwPlay();
+            showGlobalToast('這個設定的最高紀錄清除了');
+        }
+        function clearSwClock() { clearInterval(swState.clockInt); swState.clockInt = null; }
+        function tickSwClock() {
+            const left = Math.max(0, Math.ceil((swState.clockEnd - performance.now()) / 1000));
+            const el = document.getElementById('sw-clock');
+            el.textContent = left;
+            document.getElementById('sw-clock-wrap').className = 'px-3 py-1 rounded-2xl bg-white border-2 text-lg sm:text-2xl ' +
+                (left <= 10 ? 'border-rose-400 text-rose-600 animate-pulse' : 'border-amber-300 text-amber-700');
+            if (left <= 0) finishSwitch();
         }
         function setSwitchLevel(n) {
             swState.level = n; savePref('swLevel', n);
             markOption('sw-level-', [1, 2, 3], n);
-            renderSwLevelDesc();
+            renderSwLevelDesc(); renderSwPlay();
             playPositiveSound('E5');
         }
         function setSwitchEvery(n) {
@@ -1980,7 +2034,14 @@
         function startSwitch() {
             hideResultCard('sw-result');
             const rules = swRules();
-            Object.assign(swState, { running: true, index: 0, correct: 0, rule: rules[Math.floor(Math.random() * rules.length)], sinceSwitch: 0 });
+            Object.assign(swState, { running: true, index: 0, correct: 0, tries: 0, rule: rules[Math.floor(Math.random() * rules.length)], sinceSwitch: 0 });
+            clearSwClock();
+            if (swState.play === 'timed') {
+                renderSwPlay();
+                swState.clockEnd = performance.now() + swState.sec * 1000;
+                swState.clockInt = setInterval(tickSwClock, 200);
+                tickSwClock();
+            }
             document.getElementById('sw-total').textContent = swState.total;
             document.getElementById('sw-correct').textContent = 0;
             document.getElementById('sw-timebar-wrap').classList.toggle('invisible', !SW_LEVELS[swState.level].limit);
@@ -1989,7 +2050,9 @@
             nextSwCard();
         }
         function stopSwitch() {
-            clearSwTimer();
+            clearSwTimer(); clearSwClock();
+            renderSwPlay();
+            document.getElementById('sw-clock-wrap').className = swState.play === 'timed' ? 'px-3 py-1 rounded-2xl bg-white border-2 border-amber-300 text-amber-700 text-lg sm:text-2xl' : 'hidden';
             swState.running = false; swState.accepting = false;
             document.getElementById('sw-rule').textContent = '按「開始」';
             document.getElementById('sw-rule').className = 'px-8 py-3 rounded-3xl bg-white border-4 border-slate-200 text-3xl sm:text-5xl font-black text-slate-700 shadow-md';
@@ -1998,7 +2061,7 @@
         }
         function nextSwCard() {
             if (!swState.running) return;
-            if (swState.index >= swState.total) return finishSwitch();
+            if (swState.play !== 'timed' && swState.index >= swState.total) return finishSwitch();
             const rules = swRules();
             const shouldSwitch = swState.index > 0 && (swState.every > 0
                 ? swState.sinceSwitch >= swState.every
@@ -2038,6 +2101,7 @@
             ensureAudio();
             swState.accepting = false;
             clearSwTimer();
+            swState.tries++;
             const answer = swAnswer(swState.card, swState.rule);
             if (bin === answer) {
                 const btn = document.getElementById(`sw-bin-${bin}`);
@@ -2060,10 +2124,29 @@
             }
         }
         function finishSwitch() {
-            clearSwTimer();
+            if (!swState.running) return;
+            clearSwTimer(); clearSwClock();
             swState.running = false; swState.accepting = false; updateDockPrimaryButton();
-            const stars = swState.correct >= swState.total * 0.75 ? 2 : 1;
             const lvName = { 1: '基礎', 2: '進階', 3: '挑戰' }[swState.level] + `・${swState.bins} 個籃子`;
+            if (swState.play === 'timed') {
+                const c = swState.correct, t = swState.tries;
+                const acc = t ? Math.round(c / t * 100) : 0;
+                const prev = loadPref(swBestKey(), 0);
+                const isBest = c > prev;
+                if (isBest) savePref(swBestKey(), c);
+                document.getElementById('sw-card').innerHTML = '⏰';
+                document.getElementById('sw-clock').textContent = 0;
+                document.getElementById('sw-best').textContent = Math.max(prev, c);
+                showResultCard('sw-result', {
+                    emoji: isBest ? '🏆' : '⏰', title: isBest ? '新紀錄！' : '時間到！',
+                    body: `${lvName}・${swState.sec} 秒答對 <strong class="font-num text-2xl text-emerald-600">${c}</strong> 張` +
+                        `<div class="text-base mt-1">正確率 <span class="font-num">${acc}%</span>（${t} 張中對 ${c} 張）・最高紀錄 <span class="font-num">${Math.max(prev, c)}</span></div>` +
+                        (acc < 75 && t >= 4 ? '<div class="text-sm text-slate-500 mt-1">先看清楚規則再丟，慢一點反而會對更多 😊</div>' : ''),
+                    stars: c === 0 ? 0 : (acc >= 75 ? 2 : 1), again: startSwitch
+                });
+                return;
+            }
+            const stars = swState.correct >= swState.total * 0.75 ? 2 : 1;
             showResultCard('sw-result', {
                 emoji: '🔄', title: '分類完成！',
                 body: `${lvName}・${swState.total} 張答對 <strong class="font-num text-2xl text-emerald-600">${swState.correct}</strong> 張`,
@@ -2217,7 +2300,7 @@
             document.getElementById('sw-total').textContent = swState.total;
             markOption('sw-level-', [1, 2, 3], swState.level);
             markOption('sw-bins-', [2, 4], swState.bins);
-            renderSwBins(); renderSwLevelDesc();
+            renderSwBins(); renderSwLevelDesc(); renderSwPlay();
             markOption('tr-yellow-', ['on', 'off'], trState.yellow ? 'on' : 'off');
             markOption('tr-speed-', ['slow', 'medium', 'fast'], trState.speed);
         }
