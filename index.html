@@ -78,12 +78,6 @@
             border-color: #F59E0B !important;
         }
 
-        /* 呼吸球光暈動畫 */
-        .breath-orb {
-            transition: transform 0.1s linear, background 0.6s ease, box-shadow 0.6s ease;
-            will-change: transform;
-        }
-
         /* 畫布全滿容器 */
         canvas {
             display: block;
@@ -130,10 +124,10 @@
                     <span class="text-lg sm:text-2xl font-black text-slate-800">數字尋寶</span>
                     <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">照順序找出 1、2、3…</span>
                 </button>
-                <button id="home-card-breathe" onclick="switchMode('breathe')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-teal-100 to-emerald-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
-                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🫧</span>
-                    <span class="text-lg sm:text-2xl font-black text-slate-800">呼吸引導球</span>
-                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">跟著球一起吸氣、吐氣</span>
+                <button id="home-card-rhythm" onclick="switchMode('rhythm')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-orange-100 to-rose-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
+                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🥁</span>
+                    <span class="text-lg sm:text-2xl font-black text-slate-800">跟我打節奏</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">小熊先打，聽完再照樣打一次</span>
                 </button>
                 <button id="home-card-memory" onclick="switchMode('memory')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-emerald-100 to-lime-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🐸</span>
@@ -269,41 +263,26 @@
 
 
         <!-- =========================================================
-             模式三：呼吸引導球 (正念冷靜與單點長按自我調節)
+             模式三：跟我打節奏（先聽完再做：等待與節奏控制）
              ========================================================= -->
-        <section id="mode-breathe" class="mode-panel hidden flex-1 flex flex-col h-full min-h-0">
-            <!-- 呼吸互動主畫布區（滿版呈現，無上方按鈕列） -->
-            <div id="breathe-stage" class="flex-1 rounded-3xl bg-gradient-to-b from-teal-50 via-sky-50 to-indigo-100 border-4 border-white shadow-inner relative flex flex-col items-center justify-center overflow-hidden p-4">
-                <!-- 柔和波紋背景 -->
-                <div id="breathe-ring-1" class="pointer-events-none absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full border-4 border-teal-300/30 transition-transform duration-300"></div>
-                <div id="breathe-ring-2" class="pointer-events-none absolute w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full border-4 border-sky-300/20 transition-transform duration-500"></div>
-
-                <!-- 語句引導 -->
-                <div class="z-10 text-center mb-6 sm:mb-8 pointer-events-none">
-                    <h2 id="breathe-instruction" class="text-2xl sm:text-4xl font-black text-teal-900 tracking-wide mb-2 transition-all">
-                        輕輕按住泡泡，慢慢吸氣
-                    </h2>
-                    <p id="breathe-subtext" class="text-slate-600 text-base sm:text-lg font-medium">
-                        手指按住中間的魔法球 4 秒鐘，不要急喔～
-                    </p>
+        <section id="mode-rhythm" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-amber-50 via-orange-50 to-rose-100 border-4 border-white shadow-inner p-3 sm:p-5">
+            <h2 id="rh-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」：先聽小熊打鼓 🐻</h2>
+            <div class="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-3 sm:gap-5">
+                <div class="flex items-end gap-2">
+                    <div id="rh-bear" class="text-7xl sm:text-8xl leading-none select-none">🐻</div>
+                    <div id="rh-bear-drum" class="text-5xl sm:text-6xl leading-none select-none">🥁</div>
                 </div>
-
-                <!-- 中央超大單點觸控呼吸球 -->
-                <div id="breathe-orb-target" class="relative z-10 w-52 h-52 sm:w-64 sm:h-64 flex items-center justify-center cursor-pointer">
-                    <div id="breathe-orb" class="breath-orb w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-tr from-teal-400 via-sky-300 to-indigo-300 shadow-[0_0_50px_rgba(45,212,191,0.45)] flex flex-col items-center justify-center text-white border-4 border-white/80">
-                        <span id="breathe-emoji" class="text-5xl sm:text-6xl mb-1 pointer-events-none">🫧</span>
-                        <span id="breathe-timer-text" class="font-num font-bold text-xl sm:text-2xl drop-shadow pointer-events-none">按住我</span>
-                    </div>
-                </div>
-
-                <!-- 底部進度點點（3次深呼吸獲得一顆星） -->
-                <div class="z-10 mt-6 sm:mt-8 flex items-center gap-3 bg-white/70 backdrop-blur-sm px-5 py-2 rounded-full border border-teal-200/80 shadow-sm">
-                    <span class="text-sm font-bold text-teal-800 mr-1">深呼吸 (<span id="breathe-count" class="font-num">0</span>/3)</span>
-                    <div id="b-dot-1" class="w-9 h-9 rounded-full bg-white border-2 border-teal-200 flex items-center justify-center text-base shadow-sm transition-all">⚪</div>
-                    <div id="b-dot-2" class="w-9 h-9 rounded-full bg-white border-2 border-teal-200 flex items-center justify-center text-base shadow-sm transition-all">⚪</div>
-                    <div id="b-dot-3" class="w-9 h-9 rounded-full bg-white border-2 border-teal-200 flex items-center justify-center text-base shadow-sm transition-all">⚪</div>
+                <div class="w-full max-w-2xl bg-white/80 rounded-2xl border-2 border-orange-200 px-4 py-3 space-y-2">
+                    <div class="flex items-center gap-3"><span class="text-2xl w-8">🐻</span><div id="rh-row-bear" class="relative flex-1 h-8"></div></div>
+                    <div class="flex items-center gap-3"><span class="text-2xl w-8">🙋</span><div id="rh-row-kid" class="relative flex-1 h-8"></div></div>
                 </div>
             </div>
+            <div class="w-full flex items-center justify-center gap-6 text-sm sm:text-lg font-bold text-slate-600 mb-2">
+                <span>✅ 打對 <span id="rh-hit" class="font-num text-emerald-600">0</span></span>
+                <span>第 <span id="rh-round" class="font-num">0</span> / 5 段</span>
+            </div>
+            <div id="rh-pad" class="w-full max-w-2xl h-28 sm:h-40 rounded-[2.5rem] bg-gradient-to-b from-amber-100 to-orange-200 border-8 border-orange-300 shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-black text-orange-800 cursor-pointer select-none" style="touch-action:none">🥁 換你時打這裡</div>
+            <div id="rh-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
         </section>
 
 
@@ -477,18 +456,15 @@
                 <div class="text-xs text-slate-500 px-1">卡住 6 秒，下一個數字會輕輕閃一下。</div>
             </div>
 
-            <!-- 模式三設定：呼吸模式 -->
-            <div id="setting-group-breathe" class="hidden space-y-2">
-                <div class="text-sm font-bold text-slate-500">🫧 呼吸引導球：一口氣幾秒</div>
-                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
-                    <span class="font-bold text-teal-700">吸氣、吐氣各</span>
-                    <div class="flex items-center gap-2">
-                        <button onclick="stepBreatheSec('inhale',-1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">−</button>
-                        <span class="font-num font-bold text-xl w-16 text-center"><span id="sec-inhale">4</span> 秒</span>
-                        <button onclick="stepBreatheSec('inhale',1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">＋</button>
-                    </div>
+            <!-- 模式三設定：跟我打節奏 -->
+            <div id="setting-group-rhythm" class="hidden space-y-2">
+                <div class="text-sm font-bold text-slate-500">🥁 跟我打節奏：難度</div>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setRhLevel(1)" id="rh-level-1" class="py-2 rounded-xl">簡單</button>
+                    <button onclick="setRhLevel(2)" id="rh-level-2" class="py-2 rounded-xl">標準</button>
+                    <button onclick="setRhLevel(3)" id="rh-level-3" class="py-2 rounded-xl">挑戰</button>
                 </div>
-                <div class="text-xs text-slate-400 px-1">2～10 秒，記在這台裝置。</div>
+                <div class="text-xs text-slate-500 px-1">簡單：3～4 下，一拍一下或空一拍。標準：4～5 下，加進「噠噠」快的兩下。挑戰：5～6 下，快慢混在一起。一局 5 段，每段可以打兩次。</div>
             </div>
 
             <!-- 模式四設定 -->
@@ -659,7 +635,7 @@
         /**
          * 教師設定彈窗開關
          */
-        const GAME_MODES = ['gonogo', 'schulte', 'breathe', 'memory', 'switch', 'traffic', 'cups', 'ears', 'missing'];
+        const GAME_MODES = ['gonogo', 'schulte', 'rhythm', 'memory', 'switch', 'traffic', 'cups', 'ears', 'missing'];
         function openSettings() {
             GAME_MODES.forEach(m => {
                 document.getElementById(`setting-group-${m}`).classList.toggle('hidden', m !== currentMode);
@@ -680,7 +656,7 @@
             const btn = document.getElementById('dock-primary-btn');
             if (!btn) return;
             btn.classList.remove('invisible');
-            if (currentMode === 'home' || currentMode === 'breathe') {
+            if (currentMode === 'home') {
                 btn.classList.add('invisible');
                 return;
             }
@@ -693,7 +669,7 @@
                 btn.textContent = '🔄 重新洗牌';
                 btn.className = 'btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base whitespace-nowrap';
             } else {
-                const running = { memory: memState.running, switch: swState.running, traffic: trState.running, cups: cupState.running, ears: earState.running, missing: msState.running }[currentMode];
+                const running = { rhythm: rhState.running, memory: memState.running, switch: swState.running, traffic: trState.running, cups: cupState.running, ears: earState.running, missing: msState.running }[currentMode];
                 btn.textContent = running ? '⏹ 結束本次' : '▶ 開始挑戰';
                 btn.className = `btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl font-bold text-sm sm:text-base whitespace-nowrap text-white ${running ? 'bg-rose-500 hover:bg-rose-600' : 'bg-indigo-600 hover:bg-indigo-700'}`;
             }
@@ -704,6 +680,8 @@
                 toggleGoNoGoGame();
             } else if (currentMode === 'schulte') {
                 initSchulte(schulteState.size);
+            } else if (currentMode === 'rhythm') {
+                rhState.running ? stopRhythm() : startRhythm();
             } else if (currentMode === 'memory') {
                 memState.running ? stopMemory() : startMemory();
             } else if (currentMode === 'switch') {
@@ -779,9 +757,7 @@
             if (mode !== 'gonogo' && gngState.running) {
                 stopGoNoGoGame(false);
             }
-            if (mode !== 'breathe') {
-                resetBreatheTouch();
-            }
+            if (mode !== 'rhythm' && rhState.running) stopRhythm();
             if (mode !== 'memory' && memState.running) stopMemory();
             if (mode !== 'switch' && swState.running) stopSwitch();
             if (mode !== 'traffic' && trState.running) stopTraffic();
@@ -1376,208 +1352,6 @@
             }
         }
 
-
-        /* =====================================================================
-           4. 模式三：呼吸引導球 (正念冷靜與單點長按自我調節)
-           ===================================================================== */
-        const breatheState = {
-            mode: 'touch', // 'touch' (單點長按) 或 'auto' (全班自動引導)
-            holding: false,
-            phase: 'idle', // idle, inhale, ready_exhale, exhale
-            progress: 0,   // 0 ~ 1
-            completedCycles: 0,
-            animFrame: null,
-            lastTick: 0,
-            autoTimer: 0
-        };
-
-        // 老師可調的呼吸秒數（存在本機）
-        const BREATHE_LIMITS = { inhale: [2, 10], hold: [0, 6], exhale: [2, 10] };
-        const breatheSec = { inhale: 4, hold: 2, exhale: 4 };
-        try {
-            const saved = JSON.parse(localStorage.getItem('focusBoard.breatheSec') || '{}');
-            for (const k in BREATHE_LIMITS) {
-                const v = Number(saved[k]);
-                if (saved[k] !== undefined && Number.isFinite(v)) breatheSec[k] = Math.min(BREATHE_LIMITS[k][1], Math.max(BREATHE_LIMITS[k][0], Math.round(v)));
-            }
-        } catch (e) {}
-        breatheSec.exhale = breatheSec.inhale; breatheSec.hold = 0;  // 吸吐一樣長，沒有停留
-
-        function renderBreatheSec() {
-            for (const k in breatheSec) {
-                const el = document.getElementById(`sec-${k}`);
-                if (el) el.textContent = breatheSec[k];
-            }
-        }
-
-        function stepBreatheSec(key, delta) {
-            const [lo, hi] = BREATHE_LIMITS[key];
-            breatheSec[key] = Math.min(hi, Math.max(lo, breatheSec[key] + delta));
-            breatheSec.exhale = breatheSec.inhale; breatheSec.hold = 0;
-            try { localStorage.setItem('focusBoard.breatheSec', JSON.stringify(breatheSec)); } catch (e) {}
-            renderBreatheSec();
-            breatheState.autoTimer = 0;
-            if (breatheState.mode === 'touch' && breatheState.phase === 'idle') resetBreatheTouch();
-        }
-
-        const orbEl = document.getElementById('breathe-orb');
-        const orbTarget = document.getElementById('breathe-orb-target');
-        const ring1 = document.getElementById('breathe-ring-1');
-        const ring2 = document.getElementById('breathe-ring-2');
-
-        function updateBreatheVisuals(scale, emoji, label, inst, sub, gradientClass) {
-            orbEl.style.transform = `scale(${scale})`;
-            ring1.style.transform = `scale(${0.9 + (scale - 1) * 1.4})`;
-            ring2.style.transform = `scale(${0.9 + (scale - 1) * 1.7})`;
-            document.getElementById('breathe-emoji').textContent = emoji;
-            document.getElementById('breathe-timer-text').textContent = label;
-            if (inst) document.getElementById('breathe-instruction').textContent = inst;
-            if (sub) document.getElementById('breathe-subtext').textContent = sub;
-            if (gradientClass) {
-                orbEl.className = `breath-orb w-40 h-40 sm:w-48 sm:h-48 rounded-full shadow-[0_0_50px_rgba(45,212,191,0.45)] flex flex-col items-center justify-center text-white border-4 border-white/80 ${gradientClass}`;
-            }
-        }
-
-        function recordBreathSuccess() {
-            breatheState.completedCycles++;
-            const cycleInSet = ((breatheState.completedCycles - 1) % 3) + 1;
-            document.getElementById('breathe-count').textContent = cycleInSet;
-
-            for (let i = 1; i <= 3; i++) {
-                const dot = document.getElementById(`b-dot-${i}`);
-                if (i <= cycleInSet) {
-                    dot.textContent = '🌟';
-                    dot.className = 'w-10 h-10 rounded-full bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-xl shadow-md scale-110 transition-all';
-                } else {
-                    dot.textContent = '⚪';
-                    dot.className = 'w-10 h-10 rounded-full bg-white/80 border-2 border-teal-200 flex items-center justify-center text-lg shadow-sm transition-all';
-                }
-            }
-
-            if (cycleInSet === 3) {
-                addStars(1);
-                playCelebrationChime();
-            } else {
-                playPositiveSound('G5');
-            }
-        }
-
-        function resetBreatheTouch() {
-            breatheState.holding = false;
-            breatheState.phase = 'idle';
-            breatheState.progress = 0;
-            updateBreatheVisuals(
-                1, '🫧', '按住我',
-                '輕輕按住泡泡，慢慢吸氣',
-                `手指按住中間的魔法球 ${breatheSec.inhale} 秒鐘，不要急喔～`,
-                'bg-gradient-to-tr from-teal-400 via-sky-300 to-indigo-300'
-            );
-        }
-
-        // 單點長按事件
-        orbTarget.addEventListener('pointerdown', (e) => {
-            if (breatheState.mode !== 'touch') return;
-            e.preventDefault();
-            ensureAudio();
-
-            if (breatheState.phase === 'idle' || breatheState.phase === 'exhale') {
-                breatheState.holding = true;
-                breatheState.phase = 'inhale';
-                breatheState.progress = 0;
-                breatheState.lastTick = performance.now();
-                playPositiveSound('C5');
-                runTouchBreatheLoop();
-            }
-        });
-
-        function handlePointerRelease() {
-            if (breatheState.mode !== 'touch' || !breatheState.holding) return;
-            breatheState.holding = false;
-
-            if (breatheState.phase === 'ready_exhale') {
-                // 成功吸滿設定秒數，放開進入溫和吐氣階段
-                breatheState.phase = 'exhale';
-                breatheState.lastTick = performance.now();
-                playPositiveSound('E5');
-                updateBreatheVisuals(
-                    1.55, '🌬️', '慢慢吐氣',
-                    '太棒了！嘴巴慢慢把氣吐出來～',
-                    '看著泡泡輕輕變小，身體也跟著放鬆',
-                    'bg-gradient-to-tr from-indigo-400 via-purple-300 to-sky-300'
-                );
-            } else if (breatheState.phase === 'inhale') {
-                // 太早放開（溫和鼓勵再試一次）
-                playGentleNudge();
-                breatheState.phase = 'idle';
-                breatheState.progress = 0;
-                updateBreatheVisuals(
-                    1, '🫧', '再試一次',
-                    '別急喔～再試一次，慢慢吸氣',
-                    '試著按住泡泡直到它變成紫色喔！',
-                    'bg-gradient-to-tr from-teal-400 via-sky-300 to-indigo-300'
-                );
-            }
-        }
-
-        window.addEventListener('pointerup', handlePointerRelease);
-        window.addEventListener('pointercancel', handlePointerRelease);
-
-        function runTouchBreatheLoop() {
-            if (breatheState.mode !== 'touch') return;
-            const now = performance.now();
-            const dt = (now - breatheState.lastTick) / 1000;
-            breatheState.lastTick = now;
-
-            if (breatheState.phase === 'inhale' && breatheState.holding) {
-                breatheState.progress = Math.min(1, breatheState.progress + dt / breatheSec.inhale);
-                const scale = 1 + breatheState.progress * 0.55;
-                const secLeft = Math.ceil((1 - breatheState.progress) * breatheSec.inhale);
-
-                updateBreatheVisuals(
-                    scale, '😌', `吸氣 ${secLeft}`,
-                    '用鼻子慢慢吸氣... 按住不放',
-                    '感覺泡泡越變越大囉～',
-                    'bg-gradient-to-tr from-teal-400 via-emerald-300 to-sky-300'
-                );
-
-                if (breatheState.progress >= 1) {
-                    breatheState.phase = 'ready_exhale';
-                    playPositiveSound('A5');
-                    updateBreatheVisuals(
-                        1.55, '✨', '請放開手',
-                        '吸飽氣囉！現在輕輕放開手指',
-                        '準備慢慢把氣吐出來',
-                        'bg-gradient-to-tr from-violet-400 via-indigo-400 to-sky-300'
-                    );
-                }
-                requestAnimationFrame(runTouchBreatheLoop);
-            } else if (breatheState.phase === 'exhale') {
-                breatheState.progress = Math.max(0, breatheState.progress - dt / breatheSec.exhale);
-                const scale = 1 + breatheState.progress * 0.55;
-                const secLeft = Math.max(1, Math.ceil(breatheState.progress * breatheSec.exhale));
-
-                orbEl.style.transform = `scale(${scale})`;
-                ring1.style.transform = `scale(${0.9 + (scale - 1) * 1.4})`;
-                ring2.style.transform = `scale(${0.9 + (scale - 1) * 1.7})`;
-                document.getElementById('breathe-timer-text').textContent = `吐氣 ${secLeft}`;
-
-                if (breatheState.progress <= 0) {
-                    breatheState.phase = 'idle';
-                    recordBreathSuccess();
-                    updateBreatheVisuals(
-                        1, '😊', '做得好！',
-                        '完成一次深呼吸！準備好再按住我',
-                        '肩膀放輕鬆，心情越來越平靜囉',
-                        'bg-gradient-to-tr from-teal-400 via-sky-300 to-indigo-300'
-                    );
-                } else {
-                    requestAnimationFrame(runTouchBreatheLoop);
-                }
-            } else if (breatheState.phase === 'ready_exhale') {
-                // 等待使用者放開手指
-                requestAnimationFrame(runTouchBreatheLoop);
-            }
-        }
 
         /* =====================================================================
            4b. 新遊戲共用：選項按鈕外觀、結果卡、本機設定
@@ -2483,6 +2257,153 @@
             document.getElementById('ear-pad').addEventListener('pointerdown', e => { e.preventDefault(); handleEarTap(); });
         })();
 
+        /* =====================================================================
+           4j. 模式三：跟我打節奏（先聽完再做；節奏模仿）
+           ===================================================================== */
+        // 每段是各下鼓聲的「拍點」（以拍為單位）
+        const RH_LEVELS = {
+            1: { beat: 650, tol: 0.17, patterns: [[0, 1, 2], [0, 1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 2, 4], [0, 1, 2, 4]] },
+            2: { beat: 600, tol: 0.14, patterns: [[0, 1, 1.5, 2], [0, 0.5, 1, 2], [0, 1, 2, 2.5, 3], [0, 0.5, 1, 1.5, 2], [0, 1, 1.5, 2, 3], [0, 0.5, 1, 2, 3]] },
+            3: { beat: 560, tol: 0.12, patterns: [[0, 0.5, 1.5, 2, 3], [0, 1, 1.5, 2.5, 3], [0, 0.5, 1, 2, 2.5, 3], [0, 1.5, 2, 3, 3.5], [0, 0.5, 1.5, 2.5, 3], [0, 1, 1.5, 2, 2.5, 3.5]] }
+        };
+        const RH_ROUNDS = 5;
+        const rhState = { level: levelPref('rhLevel'), running: false, round: 0, hit: 0, token: 0, listening: false, taps: [], pat: null, tapTimer: null };
+        let rhDrum = null;
+        function setRhLevel(n) {
+            if (rhState.running) stopRhythm();
+            rhState.level = n; savePref('rhLevel', n);
+            markOption('rh-level-', [1, 2, 3], n); playPositiveSound('E5');
+        }
+        function rhHit(note = 'C2') {
+            if (typeof Tone === 'undefined' || !soundEnabled || Tone.context.state !== 'running') return;
+            if (!rhDrum) { rhDrum = new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 5, envelope: { attack: 0.001, decay: 0.35, sustain: 0 } }).toDestination(); rhDrum.volume.value = -2; }
+            try { rhDrum.triggerAttackRelease(note, 0.2); } catch (e) {}
+        }
+        function bounce(el) { el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25) translateY(-6px)' }, { transform: 'scale(1)' }], { duration: 220 }); }
+        // 在一列上畫點：rel 是 0~1 的位置
+        function rhDots(rowId, rels, cls) {
+            document.getElementById(rowId).innerHTML = rels.map((r, i) => `<span data-i="${i}" class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-7 sm:h-7 rounded-full ${cls}" style="left:${4 + r * 92}%"></span>`).join('');
+        }
+        const rhRel = arr => { const span = arr[arr.length - 1] - arr[0] || 1; return arr.map(x => (x - arr[0]) / span); };
+        function setRhLabels() {
+            document.getElementById('rh-hit').textContent = rhState.hit;
+            document.getElementById('rh-round').textContent = rhState.round;
+        }
+        async function startRhythm() {
+            ensureAudio();
+            hideResultCard('rh-result');
+            const token = ++rhState.token;
+            Object.assign(rhState, { running: true, round: 0, hit: 0 });
+            setRhLabels(); updateDockPrimaryButton();
+            const alive = () => rhState.running && token === rhState.token;
+            const cfg = RH_LEVELS[rhState.level];
+            const order = shuffled(cfg.patterns).slice(0, RH_ROUNDS);
+            for (let r = 0; r < RH_ROUNDS; r++) {
+                rhState.round = r + 1; setRhLabels();
+                let passed = false;
+                for (let attempt = 1; attempt <= 2 && !passed; attempt++) {
+                    const res = await playRhRound(order[r], attempt, alive);
+                    if (res === null) return;
+                    passed = res;
+                }
+                if (passed) rhState.hit++;
+                setRhLabels();
+                await sleepMs(1300); if (!alive()) return;
+            }
+            finishRhythm();
+        }
+        // 回傳 true 打對、false 打錯、null 被中止
+        async function playRhRound(pat, attempt, alive) {
+            const cfg = RH_LEVELS[rhState.level];
+            const ins = document.getElementById('rh-instruction'), bear = document.getElementById('rh-bear'), bearDrum = document.getElementById('rh-bear-drum'), pad = document.getElementById('rh-pad');
+            const rel = rhRel(pat);
+            rhState.listening = false; rhState.taps = []; rhState.pat = pat;
+            rhDots('rh-row-bear', rel, 'bg-orange-100 border-2 border-orange-200');
+            document.getElementById('rh-row-kid').innerHTML = '';
+            pad.textContent = '🤫 先聽，不要打';
+            pad.classList.add('opacity-60');
+            ins.textContent = attempt === 1 ? `🐻 第 ${rhState.round} 段：先聽小熊打` : '🐻 再聽一次，仔細聽快慢';
+            await sleepMs(900); if (!alive()) return null;
+            // 小熊打鼓
+            const t0 = performance.now();
+            for (let i = 0; i < pat.length; i++) {
+                const wait = t0 + pat[i] * cfg.beat - performance.now();
+                if (wait > 0) await sleepMs(wait);
+                if (!alive()) return null;
+                rhHit('C2'); bounce(bear); bounce(bearDrum);
+                const dot = document.querySelector(`#rh-row-bear [data-i="${i}"]`);
+                if (dot) { dot.className = dot.className.replace('bg-orange-100 border-2 border-orange-200', 'bg-orange-500 border-2 border-orange-600'); bounce(dot); }
+            }
+            await sleepMs(cfg.beat * 1.2); if (!alive()) return null;
+            // 換孩子
+            ins.textContent = '🙋 換你！照樣打一次';
+            pad.textContent = '🥁 打這裡！';
+            pad.classList.remove('opacity-60');
+            rhState.listening = true;
+            const done = await new Promise(resolve => {
+                rhState.finishTaps = resolve;
+                rhState.tapTimer = setTimeout(() => resolve('timeout'), cfg.beat * (pat[pat.length - 1] + 6));
+            });
+            rhState.listening = false; clearTimeout(rhState.tapTimer); rhState.finishTaps = null;
+            if (!alive()) return null;
+            pad.textContent = '🥁 換你時打這裡';
+            const taps = rhState.taps;
+            let ok = false;
+            if (taps.length === pat.length && taps.length >= 2) {
+                const kr = rhRel(taps);
+                ok = kr.every((x, i) => Math.abs(x - rel[i]) <= cfg.tol);
+                rhDots('rh-row-kid', kr, ok ? 'bg-emerald-400 border-2 border-emerald-600' : 'bg-rose-300 border-2 border-rose-500');
+            }
+            if (ok) {
+                ins.textContent = '🎉 一模一樣！'; playCelebrationChime();
+                flashPad(pad, 'bg-emerald-100 border-emerald-400');
+            } else {
+                playGentleNudge(); shakeEl(pad);
+                const n = taps.length;
+                ins.textContent = n === 0 ? '咦？還沒打喔' : (n < pat.length ? `少打了 ${pat.length - n} 下` : (n > pat.length ? `多打了 ${n - pat.length} 下` : '下數對了，快慢再像一點'));
+                if (attempt === 2) { await sleepMs(1200); if (!alive()) return null; ins.textContent = '沒關係，下一段！'; }
+            }
+            await sleepMs(1400); if (!alive()) return null;
+            return ok;
+        }
+        function handleRhTap() {
+            if (!rhState.running) return;
+            ensureAudio();
+            const pad = document.getElementById('rh-pad');
+            if (!rhState.listening) { shakeEl(pad); return; }
+            const cfg = RH_LEVELS[rhState.level];
+            rhHit('D2'); bounce(pad);
+            const now = performance.now();
+            rhState.taps.push(now);
+            const pat = rhState.pat;
+            rhDots('rh-row-kid', rhState.taps.length > 1 ? rhState.taps.map(t => (t - rhState.taps[0]) / (cfg.beat * (pat[pat.length - 1] || 1))).map(x => Math.min(1, x)) : [0], 'bg-sky-300 border-2 border-sky-500');
+            clearTimeout(rhState.tapTimer);
+            // 打滿下數就結束；不然等 1.6 拍沒有新的一下也結束
+            if (rhState.taps.length >= pat.length + 2) { rhState.finishTaps && rhState.finishTaps('over'); return; }
+            const idle = rhState.taps.length >= pat.length ? cfg.beat * 1.1 : cfg.beat * 2.6;
+            rhState.tapTimer = setTimeout(() => rhState.finishTaps && rhState.finishTaps('idle'), idle);
+        }
+        function stopRhythm() {
+            rhState.running = false; rhState.token++; rhState.listening = false;
+            clearTimeout(rhState.tapTimer);
+            if (rhState.finishTaps) { rhState.finishTaps('stop'); rhState.finishTaps = null; }
+            document.getElementById('rh-instruction').textContent = '按「開始」：先聽小熊打鼓 🐻';
+            document.getElementById('rh-pad').textContent = '🥁 換你時打這裡';
+            document.getElementById('rh-pad').classList.remove('opacity-60');
+            document.getElementById('rh-row-bear').innerHTML = ''; document.getElementById('rh-row-kid').innerHTML = '';
+            updateDockPrimaryButton();
+        }
+        function finishRhythm() {
+            const { hit } = rhState;
+            rhState.running = false; updateDockPrimaryButton();
+            showResultCard('rh-result', {
+                emoji: '🥁', title: '小鼓手出師了！',
+                body: `5 段裡打對 <strong class="font-num text-2xl text-emerald-600">${hit}</strong> 段`,
+                stars: hit >= 4 ? 2 : (hit > 0 ? 1 : 0), again: startRhythm
+            });
+        }
+        document.getElementById('rh-pad').addEventListener('pointerdown', e => { e.preventDefault(); handleRhTap(); });
+
         function initExtraGames() {
             buildMemGrid();
             memState.len = memState.start; updateMemLabels();
@@ -2492,6 +2413,7 @@
             markOption('cup-level-', [1, 2, 3], cupState.level); renderCupTable();
             markOption('ear-level-', [1, 2, 3], earState.level);
             markOption('ms-level-', [1, 2, 3], msState.level); renderMsField(null);
+            markOption('rh-level-', [1, 2, 3], rhState.level);
         }
 
 
@@ -2506,8 +2428,6 @@
 
         window.onload = function () {
             resizeGoNoGoCanvas();
-            renderBreatheSec();
-            resetBreatheTouch();
             initExtraGames();
             const startMode = (location.hash || '').slice(1);
             if (GAME_MODES.includes(startMode)) {
