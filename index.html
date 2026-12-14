@@ -2011,7 +2011,7 @@
            4h. 模式八：耳朵偵探（聽覺選擇注意：只對目標聲音反應）
            ===================================================================== */
         const EAR_LEVELS = { 1: { gap: 2300, kinds: ['do', 're', 'do2'] }, 2: { gap: 1900, kinds: ['do', 're', 'mi', 'si', 'do2'] }, 3: { gap: 1500, kinds: ['do', 're', 'mi', 'fa', 'la', 'si', 'do2'] } };
-        const EAR_NOTES = { do: 'C4', re: 'D4', mi: 'E4', fa: 'F4', so: 'G4', la: 'A4', si: 'B4', do2: 'C5' };
+        const EAR_NOTES = { do: 'C5', re: 'D5', mi: 'E5', fa: 'F5', so: 'G5', la: 'A5', si: 'B5', do2: 'C6' };
         const EAR_NAMES = { do: 'Do', re: 'Re', mi: 'Mi', fa: 'Fa', so: 'So', la: 'La', si: 'Si', do2: '高音Do' };
         const EAR_TARGET = 'so';
         const EAR_TOTAL = 20, EAR_TARGETS = 6;
@@ -2026,18 +2026,14 @@
             await ensureAudio();
             if (typeof Tone === 'undefined' || !soundEnabled) return;
             if (!earSynth) {
-                // 溫和的鋼片琴音色：FM 合成、低一個八度、濾掉刺耳高頻、加一點空間感
-                const earVerb = new Tone.Freeverb({ roomSize: 0.6, dampening: 2500, wet: 0.18 }).toDestination();
-                const earLp = new Tone.Filter(1800, 'lowpass').connect(earVerb);
-                earSynth = new Tone.PolySynth(Tone.FMSynth, {
-                    harmonicity: 3, modulationIndex: 1.5,
-                    oscillator: { type: 'sine' }, modulation: { type: 'sine' },
-                    envelope: { attack: 0.01, decay: 1.1, sustain: 0, release: 1.0 },
-                    modulationEnvelope: { attack: 0.005, decay: 0.4, sustain: 0, release: 0.5 }
-                }).connect(earLp);
-                earSynth.volume.value = 2;
+                // 跟其他遊戲同一個音色（答對提示音那種柔和木琴聲）
+                earSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.015, decay: 0.25, sustain: 0.05, release: 0.6 }
+                }).toDestination();
+                earSynth.volume.value = -4;
             }
-            earSynth.triggerAttackRelease(EAR_NOTES[kind], 0.6, Tone.now());
+            earSynth.triggerAttackRelease(EAR_NOTES[kind], '8n', Tone.now());
         }
         function buildEarSeq() {
             const kinds = EAR_LEVELS[earState.level].kinds;
