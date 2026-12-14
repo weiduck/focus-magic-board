@@ -250,20 +250,103 @@
             </div>
         </section>
 
+
+        <!-- =========================================================
+             模式四：青蛙跳石頭 (Corsi 空間工作記憶)
+             ========================================================= -->
+        <section id="mode-memory" class="mode-panel hidden flex-1 flex flex-col md:flex-row items-center justify-center gap-4 h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-emerald-50 via-teal-50 to-sky-100 border-4 border-white shadow-inner p-3">
+            <div class="flex md:flex-col items-center gap-3 md:gap-5 md:w-56 text-center">
+                <div>
+                    <div class="text-slate-500 text-xs sm:text-sm font-bold">目前關卡</div>
+                    <div class="font-num font-bold text-2xl sm:text-3xl text-emerald-700">記 <span id="mem-len">2</span> 步</div>
+                </div>
+                <div class="w-px h-10 md:w-full md:h-px bg-slate-200"></div>
+                <div>
+                    <div class="text-slate-500 text-xs sm:text-sm font-bold">最遠記住</div>
+                    <div class="font-num font-bold text-2xl sm:text-3xl text-amber-600"><span id="mem-best">0</span> 步</div>
+                </div>
+                <div class="w-px h-10 md:w-full md:h-px bg-slate-200"></div>
+                <div id="mem-order-tag" class="px-3 py-1 rounded-full bg-white border-2 border-emerald-200 text-emerald-700 font-bold text-sm">➡️ 照順序跳</div>
+            </div>
+            <div class="flex flex-col items-center gap-3">
+                <h2 id="mem-instruction" class="text-2xl sm:text-3xl font-black text-emerald-900 text-center">按「開始」，看青蛙怎麼跳 🐸</h2>
+                <div id="mem-grid" class="grid grid-cols-3 grid-rows-3 gap-3 sm:gap-4" style="width:min(64vh,86vw,560px);height:min(64vh,86vw,560px)"></div>
+            </div>
+            <div id="mem-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
+        </section>
+
+        <!-- =========================================================
+             模式五：變變分類 (DCCS 規則轉換／認知彈性)
+             ========================================================= -->
+        <section id="mode-switch" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-amber-50 via-rose-50 to-indigo-100 border-4 border-white shadow-inner p-3 sm:p-5">
+            <div class="w-full flex items-center justify-between text-sm sm:text-base font-bold text-slate-600">
+                <span>第 <span id="sw-index" class="font-num">0</span>/<span id="sw-total" class="font-num">20</span> 張</span>
+                <span>答對 <span id="sw-correct" class="font-num text-emerald-600">0</span></span>
+            </div>
+            <div id="sw-rule" class="px-8 py-3 rounded-3xl bg-white border-4 border-slate-200 text-3xl sm:text-5xl font-black text-slate-700 shadow-md">按「開始」</div>
+            <div id="sw-card" class="w-36 h-36 sm:w-48 sm:h-48 rounded-3xl bg-white border-4 border-slate-200 shadow-xl flex items-center justify-center text-8xl sm:text-9xl leading-none">❔</div>
+            <div class="w-full grid grid-cols-2 gap-4 sm:gap-8">
+                <button id="sw-bin-0" onclick="handleSwitchTap(0)" class="btn-tactile h-36 sm:h-44 rounded-3xl bg-white border-4 border-slate-200 flex flex-col items-center justify-center">
+                    <span class="text-7xl sm:text-8xl leading-none" style="color:#ef4444">★</span>
+                    <span class="text-slate-400 font-bold text-sm mt-1">紅色星星籃</span>
+                </button>
+                <button id="sw-bin-1" onclick="handleSwitchTap(1)" class="btn-tactile h-36 sm:h-44 rounded-3xl bg-white border-4 border-slate-200 flex flex-col items-center justify-center">
+                    <span class="text-7xl sm:text-8xl leading-none" style="color:#3b82f6">♥</span>
+                    <span class="text-slate-400 font-bold text-sm mt-1">藍色愛心籃</span>
+                </button>
+            </div>
+            <div id="sw-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
+        </section>
+
+        <!-- =========================================================
+             模式六：紅綠燈烏龜 (Stop-Signal 停止訊號抑制)
+             ========================================================= -->
+        <section id="mode-traffic" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-sky-100 via-lime-50 to-lime-100 border-4 border-white shadow-inner p-3 sm:p-5">
+            <div class="w-full flex items-center justify-between gap-3">
+                <h2 id="tr-instruction" class="text-xl sm:text-3xl font-black text-slate-800">綠燈按住走，紅燈馬上放手！</h2>
+                <div class="flex flex-col items-center gap-2 bg-slate-800 px-3 py-3 rounded-3xl shadow-lg">
+                    <div id="tr-light-red" class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-red-900/40"></div>
+                    <div id="tr-light-yellow" class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-yellow-900/40"></div>
+                    <div id="tr-light-green" class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-green-900/40"></div>
+                </div>
+            </div>
+            <div class="w-full relative h-24 sm:h-28">
+                <div class="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-full bg-amber-200 border-2 border-amber-300"></div>
+                <div class="absolute right-0 top-1/2 -translate-y-1/2 text-5xl sm:text-6xl">🏁</div>
+                <div id="tr-turtle" class="absolute top-1/2 text-6xl sm:text-7xl transition-[left] duration-75" style="left:0%;transform:translate(0,-50%) scaleX(-1)">🐢</div>
+            </div>
+            <div class="w-full flex items-center justify-between text-sm sm:text-base font-bold text-slate-600 px-1">
+                <span>🛑 紅燈停住 <span id="tr-stops" class="font-num text-emerald-600">0</span> 次</span>
+                <span>⏱ <span id="tr-time" class="font-num">0.0</span>s</span>
+                <span>😮 闖紅燈 <span id="tr-runs" class="font-num text-rose-500">0</span> 次</span>
+            </div>
+            <div id="tr-pad" class="w-full max-w-2xl h-32 sm:h-40 rounded-3xl bg-white border-4 border-slate-200 shadow-md flex items-center justify-center text-2xl sm:text-3xl font-black text-slate-400 cursor-pointer select-none" style="touch-action:none">👆 按「開始」</div>
+            <div id="tr-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
+        </section>
+
     </main>
 
     <!-- 底部精簡單行工具列（適合 4:3 電子白板操作，低干擾、好點擊） -->
     <footer class="flex-none bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 sm:px-5 flex items-center justify-between gap-2 z-20 shadow-[0_-4px_12px_rgba(15,23,42,0.05)]">
         <!-- 左側：三大模式切換 -->
         <nav class="flex items-center bg-slate-100 p-1 rounded-2xl gap-1 border border-slate-200/70" aria-label="訓練模式切換">
-            <button id="tab-gonogo" onclick="switchMode('gonogo')" class="mode-tab btn-tactile px-3 py-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-indigo-600 text-white">
+            <button id="tab-gonogo" onclick="switchMode('gonogo')" class="mode-tab btn-tactile px-2.5 py-2 lg:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-indigo-600 text-white">
                 <span>🎯</span><span>捕手</span>
             </button>
-            <button id="tab-schulte" onclick="switchMode('schulte')" class="mode-tab btn-tactile px-3 py-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
+            <button id="tab-schulte" onclick="switchMode('schulte')" class="mode-tab btn-tactile px-2.5 py-2 lg:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
                 <span>🔢</span><span>尋寶</span>
             </button>
-            <button id="tab-breathe" onclick="switchMode('breathe')" class="mode-tab btn-tactile px-3 py-2 sm:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
+            <button id="tab-breathe" onclick="switchMode('breathe')" class="mode-tab btn-tactile px-2.5 py-2 lg:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
                 <span>🫧</span><span>呼吸</span>
+            </button>
+            <button id="tab-memory" onclick="switchMode('memory')" class="mode-tab btn-tactile px-2.5 py-2 lg:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
+                <span>🐸</span><span>記憶</span>
+            </button>
+            <button id="tab-switch" onclick="switchMode('switch')" class="mode-tab btn-tactile px-2.5 py-2 lg:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
+                <span>🔄</span><span>變變</span>
+            </button>
+            <button id="tab-traffic" onclick="switchMode('traffic')" class="mode-tab btn-tactile px-2.5 py-2 lg:px-4 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 bg-white text-slate-600 hover:bg-slate-50">
+                <span>🚦</span><span>紅綠燈</span>
             </button>
         </nav>
 
@@ -351,6 +434,46 @@
                         </div>
                     </div>
                     <div class="text-xs text-slate-400">吸氣、吐氣 2～10 秒；停留 0～6 秒。設定會記在這台裝置上。</div>
+                </div>
+            </div>
+
+            <!-- 模式四設定 -->
+            <div id="setting-group-memory" class="hidden space-y-2">
+                <div class="text-sm font-bold text-slate-500">🐸 青蛙跳石頭：從幾步開始</div>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setMemStart(2)" id="mem-start-2" class="py-2 rounded-xl">2 步</button>
+                    <button onclick="setMemStart(3)" id="mem-start-3" class="py-2 rounded-xl">3 步</button>
+                    <button onclick="setMemStart(4)" id="mem-start-4" class="py-2 rounded-xl">4 步</button>
+                </div>
+                <div class="text-sm font-bold text-slate-500 pt-1">跳的順序</div>
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setMemOrder('forward')" id="mem-order-forward" class="py-2 rounded-xl">➡️ 照順序</button>
+                    <button onclick="setMemOrder('backward')" id="mem-order-backward" class="py-2 rounded-xl">⬅️ 倒著跳（進階）</button>
+                </div>
+            </div>
+
+            <!-- 模式五設定 -->
+            <div id="setting-group-switch" class="hidden space-y-2">
+                <div class="text-sm font-bold text-slate-500">🔄 變變分類：規則多久換一次</div>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setSwitchEvery(6)" id="sw-every-6" class="py-2 rounded-xl">每 6 張</button>
+                    <button onclick="setSwitchEvery(3)" id="sw-every-3" class="py-2 rounded-xl">每 3 張</button>
+                    <button onclick="setSwitchEvery(0)" id="sw-every-0" class="py-2 rounded-xl">隨機（挑戰）</button>
+                </div>
+            </div>
+
+            <!-- 模式六設定 -->
+            <div id="setting-group-traffic" class="hidden space-y-2">
+                <div class="text-sm font-bold text-slate-500">🚦 紅綠燈烏龜：黃燈提醒</div>
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setTrafficYellow(true)" id="tr-yellow-on" class="py-2 rounded-xl">🟡 有黃燈</button>
+                    <button onclick="setTrafficYellow(false)" id="tr-yellow-off" class="py-2 rounded-xl">⚡ 沒黃燈（挑戰）</button>
+                </div>
+                <div class="text-sm font-bold text-slate-500 pt-1">變燈速度</div>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
+                    <button onclick="setTrafficSpeed('slow')" id="tr-speed-slow" class="py-2 rounded-xl">慢</button>
+                    <button onclick="setTrafficSpeed('medium')" id="tr-speed-medium" class="py-2 rounded-xl">標準</button>
+                    <button onclick="setTrafficSpeed('fast')" id="tr-speed-fast" class="py-2 rounded-xl">快</button>
                 </div>
             </div>
 
@@ -465,7 +588,7 @@
          * 教師設定彈窗開關
          */
         function openSettings() {
-            ['gonogo', 'schulte', 'breathe'].forEach(m => {
+            ['gonogo', 'schulte', 'breathe', 'memory', 'switch', 'traffic'].forEach(m => {
                 document.getElementById(`setting-group-${m}`).classList.toggle('hidden', m !== currentMode);
             });
             document.getElementById('settings-modal').classList.remove('hidden');
@@ -492,6 +615,10 @@
             } else if (currentMode === 'breathe') {
                 btn.textContent = breatheState.mode === 'touch' ? '🌊 切換全班呼吸' : '👆 切換單點長按';
                 btn.className = 'btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm sm:text-base whitespace-nowrap';
+            } else {
+                const running = { memory: memState.running, switch: swState.running, traffic: trState.running }[currentMode];
+                btn.textContent = running ? '⏹ 結束本次' : '▶ 開始挑戰';
+                btn.className = `btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl font-bold text-sm sm:text-base whitespace-nowrap text-white ${running ? 'bg-rose-500 hover:bg-rose-600' : 'bg-indigo-600 hover:bg-indigo-700'}`;
             }
         }
 
@@ -502,6 +629,12 @@
                 initSchulte(schulteState.size);
             } else if (currentMode === 'breathe') {
                 setBreatheMode(breatheState.mode === 'touch' ? 'auto' : 'touch');
+            } else if (currentMode === 'memory') {
+                memState.running ? stopMemory() : startMemory();
+            } else if (currentMode === 'switch') {
+                swState.running ? stopSwitch() : startSwitch();
+            } else if (currentMode === 'traffic') {
+                trState.running ? stopTraffic() : startTraffic();
             }
         }
 
@@ -569,6 +702,9 @@
                 stopBreatheAuto();
                 resetBreatheTouch();
             }
+            if (mode !== 'memory' && memState.running) stopMemory();
+            if (mode !== 'switch' && swState.running) stopSwitch();
+            if (mode !== 'traffic' && trState.running) stopTraffic();
 
             // 更新分頁按鈕外觀
             document.querySelectorAll('.mode-tab').forEach(btn => {
@@ -1452,6 +1588,398 @@
 
 
         /* =====================================================================
+           4b. 新遊戲共用：選項按鈕外觀、結果卡、本機設定
+           ===================================================================== */
+        const OPT_ON = 'py-2 rounded-xl bg-white text-indigo-600 shadow-sm';
+        const OPT_OFF = 'py-2 rounded-xl text-slate-500';
+        function markOption(prefix, values, chosen) {
+            values.forEach(v => {
+                const b = document.getElementById(`${prefix}${v}`);
+                if (b) b.className = String(v) === String(chosen) ? OPT_ON : OPT_OFF;
+            });
+        }
+        function loadPref(key, fallback) {
+            try { const v = localStorage.getItem('focusBoard.' + key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
+        }
+        function savePref(key, value) {
+            try { localStorage.setItem('focusBoard.' + key, JSON.stringify(value)); } catch (e) {}
+        }
+        const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+        function showResultCard(id, { emoji, title, body, stars, again }) {
+            const box = document.getElementById(id);
+            box.innerHTML = `
+                <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border-4 border-emerald-200 animate-pop">
+                    <div class="text-6xl mb-3">${emoji}</div>
+                    <h2 class="text-3xl font-black text-slate-800 mb-3">${title}</h2>
+                    <div class="text-slate-600 text-lg mb-5">${body}</div>
+                    <div class="inline-flex items-center gap-2 bg-amber-50 border-2 border-amber-200 px-5 py-2 rounded-2xl text-amber-700 font-bold text-lg mb-6">
+                        <span>獲得專注獎勵</span><span class="font-num text-xl">+${stars} ⭐</span>
+                    </div>
+                    <button class="btn-tactile w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xl shadow-lg">再玩一次</button>
+                </div>`;
+            box.querySelector('button').onclick = () => { box.classList.add('hidden'); again(); };
+            box.classList.remove('hidden');
+            if (stars > 0) addStars(stars);
+            playCelebrationChime();
+        }
+        function hideResultCard(id) { document.getElementById(id).classList.add('hidden'); }
+
+        /* =====================================================================
+           4c. 模式四：青蛙跳石頭（Corsi 空間記憶）
+           ===================================================================== */
+        const memState = {
+            start: loadPref('memStart', 2),
+            order: loadPref('memOrder', 'forward'),
+            running: false, accepting: false,
+            len: 2, seq: [], input: 0, fails: 0, best: 0, token: 0
+        };
+        const MEM_NOTES = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6'];
+
+        function buildMemGrid() {
+            const grid = document.getElementById('mem-grid');
+            if (grid.children.length) return;
+            for (let i = 0; i < 9; i++) {
+                const pad = document.createElement('button');
+                pad.className = 'mem-pad btn-tactile w-full h-full min-h-0 rounded-full bg-gradient-to-br from-emerald-300 to-emerald-500 border-4 border-white shadow-lg flex items-center justify-center text-5xl sm:text-6xl';
+                pad.dataset.idx = i;
+                pad.addEventListener('pointerdown', e => { e.preventDefault(); handleMemTap(i, pad); });
+                grid.appendChild(pad);
+            }
+        }
+        function memPad(i) { return document.querySelectorAll('#mem-grid .mem-pad')[i]; }
+        function flashMemPad(i, emoji, cls, ms) {
+            const p = memPad(i);
+            p.textContent = emoji;
+            p.classList.add(cls);
+            setTimeout(() => { p.textContent = ''; p.classList.remove(cls); }, ms);
+        }
+        function updateMemLabels() {
+            document.getElementById('mem-len').textContent = memState.len;
+            document.getElementById('mem-best').textContent = memState.best;
+            document.getElementById('mem-order-tag').textContent = memState.order === 'forward' ? '➡️ 照順序跳' : '⬅️ 倒著跳';
+        }
+        function setMemStart(n) {
+            memState.start = n; savePref('memStart', n);
+            markOption('mem-start-', [2, 3, 4], n);
+            if (!memState.running) { memState.len = n; updateMemLabels(); }
+            playPositiveSound('E5');
+        }
+        function setMemOrder(o) {
+            memState.order = o; savePref('memOrder', o);
+            markOption('mem-order-', ['forward', 'backward'], o);
+            updateMemLabels();
+            playPositiveSound('E5');
+        }
+        function startMemory() {
+            hideResultCard('mem-result');
+            memState.running = true; memState.len = memState.start; memState.fails = 0; memState.best = 0;
+            updateMemLabels(); updateDockPrimaryButton();
+            playMemRound();
+        }
+        function stopMemory() {
+            memState.running = false; memState.accepting = false; memState.token++;
+            document.getElementById('mem-instruction').textContent = '按「開始」，看青蛙怎麼跳 🐸';
+            updateDockPrimaryButton();
+        }
+        async function playMemRound() {
+            const token = ++memState.token;
+            memState.accepting = false;
+            const seq = [];
+            while (seq.length < memState.len) {
+                const n = Math.floor(Math.random() * 9);
+                if (n !== seq[seq.length - 1]) seq.push(n);
+            }
+            memState.seq = seq; memState.input = 0;
+            updateMemLabels();
+            document.getElementById('mem-instruction').textContent = '👀 看青蛙怎麼跳…';
+            await sleepMs(800);
+            for (let k = 0; k < seq.length; k++) {
+                if (token !== memState.token) return;
+                flashMemPad(seq[k], '🐸', 'ring-8', 650);
+                playPositiveSound(MEM_NOTES[k % MEM_NOTES.length]);
+                await sleepMs(900);
+            }
+            if (token !== memState.token) return;
+            memState.accepting = true;
+            document.getElementById('mem-instruction').textContent = memState.order === 'forward' ? '👆 換你！照一樣的順序跳' : '👆 換你！從最後一步倒著跳回來';
+        }
+        function handleMemTap(i, pad) {
+            if (!memState.running || !memState.accepting) return;
+            ensureAudio();
+            const target = memState.order === 'forward' ? memState.seq[memState.input] : memState.seq[memState.seq.length - 1 - memState.input];
+            if (i === target) {
+                flashMemPad(i, '🐸', 'ring-8', 300);
+                playPositiveSound(MEM_NOTES[memState.input % MEM_NOTES.length]);
+                memState.input++;
+                if (memState.input >= memState.seq.length) {
+                    memState.accepting = false;
+                    memState.best = Math.max(memState.best, memState.len);
+                    memState.fails = 0;
+                    addStars(1);
+                    document.getElementById('mem-instruction').textContent = '🎉 跳對了！再多一步';
+                    memState.len = Math.min(9, memState.len + 1);
+                    setTimeout(() => memState.running && playMemRound(), 1200);
+                }
+            } else {
+                memState.accepting = false;
+                playGentleNudge();
+                pad.classList.remove('animate-gentle-shake'); void pad.offsetWidth; pad.classList.add('animate-gentle-shake');
+                flashMemPad(target, '✨', 'animate-hint', 1000);
+                memState.fails++;
+                if (memState.fails >= 2) {
+                    memState.running = false; updateDockPrimaryButton();
+                    const best = memState.best;
+                    setTimeout(() => showResultCard('mem-result', {
+                        emoji: '🐸', title: '青蛙跳完了！',
+                        body: best > 0 ? `你最遠記住 <strong class="font-num text-2xl text-emerald-600">${best}</strong> 步！` : '先從少一點步數開始，慢慢來 😊',
+                        stars: best > 0 ? 1 : 0, again: startMemory
+                    }), 1100);
+                } else {
+                    document.getElementById('mem-instruction').textContent = '沒關係，再看一次同樣的長度 💪';
+                    setTimeout(() => memState.running && playMemRound(), 1400);
+                }
+            }
+        }
+
+        /* =====================================================================
+           4d. 模式五：變變分類（DCCS 規則轉換）
+           ===================================================================== */
+        const SW_RED = '#ef4444', SW_BLUE = '#3b82f6';
+        const swState = { every: loadPref('swEvery', 6), running: false, accepting: false, total: 20, index: 0, correct: 0, rule: 'color', sinceSwitch: 0, card: null };
+
+        function setSwitchEvery(n) {
+            swState.every = n; savePref('swEvery', n);
+            markOption('sw-every-', [6, 3, 0], n);
+            playPositiveSound('E5');
+        }
+        function renderSwRule(animate) {
+            const el = document.getElementById('sw-rule');
+            if (swState.rule === 'color') {
+                el.textContent = '🎨 比顏色';
+                el.className = 'px-8 py-3 rounded-3xl bg-rose-100 border-4 border-rose-300 text-3xl sm:text-5xl font-black text-rose-700 shadow-md';
+            } else {
+                el.textContent = '🔷 比形狀';
+                el.className = 'px-8 py-3 rounded-3xl bg-amber-100 border-4 border-amber-300 text-3xl sm:text-5xl font-black text-amber-700 shadow-md';
+            }
+            if (animate) { el.classList.add('animate-pop'); }
+        }
+        function startSwitch() {
+            hideResultCard('sw-result');
+            Object.assign(swState, { running: true, index: 0, correct: 0, rule: Math.random() < 0.5 ? 'color' : 'shape', sinceSwitch: 0 });
+            document.getElementById('sw-total').textContent = swState.total;
+            document.getElementById('sw-correct').textContent = 0;
+            renderSwRule(true);
+            updateDockPrimaryButton();
+            nextSwCard();
+        }
+        function stopSwitch() {
+            swState.running = false; swState.accepting = false;
+            document.getElementById('sw-rule').textContent = '按「開始」';
+            document.getElementById('sw-rule').className = 'px-8 py-3 rounded-3xl bg-white border-4 border-slate-200 text-3xl sm:text-5xl font-black text-slate-700 shadow-md';
+            document.getElementById('sw-card').innerHTML = '❔';
+            updateDockPrimaryButton();
+        }
+        function nextSwCard() {
+            if (swState.index >= swState.total) return finishSwitch();
+            // 判斷是否換規則
+            const shouldSwitch = swState.index > 0 && (swState.every > 0
+                ? swState.sinceSwitch >= swState.every
+                : (swState.sinceSwitch >= 2 && Math.random() < 0.4));
+            if (shouldSwitch) {
+                swState.rule = swState.rule === 'color' ? 'shape' : 'color';
+                swState.sinceSwitch = 0;
+                renderSwRule(true);
+                playPositiveSound('A5');
+                showGlobalToast(swState.rule === 'color' ? '規則換了！現在比顏色 🎨' : '規則換了！現在比形狀 🔷');
+            }
+            // 衝突卡：紅愛心或藍星星（顏色和形狀指向不同籃子）
+            const card = Math.random() < 0.5 ? { shape: '♥', color: 'red' } : { shape: '★', color: 'blue' };
+            swState.card = card;
+            swState.index++; swState.sinceSwitch++;
+            document.getElementById('sw-index').textContent = swState.index;
+            const el = document.getElementById('sw-card');
+            el.innerHTML = `<span style="color:${card.color === 'red' ? SW_RED : SW_BLUE}">${card.shape}</span>`;
+            el.classList.remove('animate-pop'); void el.offsetWidth; el.classList.add('animate-pop');
+            swState.accepting = true;
+        }
+        function handleSwitchTap(bin) {
+            if (!swState.running || !swState.accepting) return;
+            ensureAudio();
+            swState.accepting = false;
+            const c = swState.card;
+            const answer = swState.rule === 'color' ? (c.color === 'red' ? 0 : 1) : (c.shape === '★' ? 0 : 1);
+            const btn = document.getElementById(`sw-bin-${bin}`);
+            if (bin === answer) {
+                swState.correct++;
+                document.getElementById('sw-correct').textContent = swState.correct;
+                playPositiveSound('E5');
+                btn.classList.add('border-emerald-400');
+                setTimeout(() => { btn.classList.remove('border-emerald-400'); nextSwCard(); }, 350);
+            } else {
+                playGentleNudge();
+                btn.classList.remove('animate-gentle-shake'); void btn.offsetWidth; btn.classList.add('animate-gentle-shake');
+                const right = document.getElementById(`sw-bin-${answer}`);
+                right.classList.add('animate-hint');
+                setTimeout(() => { right.classList.remove('animate-hint'); nextSwCard(); }, 900);
+            }
+        }
+        function finishSwitch() {
+            swState.running = false; swState.accepting = false; updateDockPrimaryButton();
+            const stars = swState.correct >= swState.total * 0.75 ? 2 : 1;
+            showResultCard('sw-result', {
+                emoji: '🔄', title: '分類完成！',
+                body: `${swState.total} 張答對 <strong class="font-num text-2xl text-emerald-600">${swState.correct}</strong> 張`,
+                stars, again: startSwitch
+            });
+        }
+
+        /* =====================================================================
+           4e. 模式六：紅綠燈烏龜（停止訊號）
+           ===================================================================== */
+        const TR_SPEED = {
+            slow:   { green: [3000, 6000], red: [2500, 4000] },
+            medium: { green: [2000, 4500], red: [2000, 3500] },
+            fast:   { green: [1200, 3000], red: [1500, 3000] }
+        };
+        const TR_YELLOW_MS = 1200, TR_GRACE_MS = 600, TR_MOVE_PER_SEC = 0.075;
+        const trState = {
+            yellow: loadPref('trYellow', true), speed: loadPref('trSpeed', 'medium'),
+            running: false, holding: false, light: 'off', pos: 0, elapsed: 0,
+            stops: 0, runs: 0, nextChange: 0, redSince: 0, penalized: false, heldAtRed: false, last: 0
+        };
+        function setTrafficYellow(on) {
+            trState.yellow = on; savePref('trYellow', on);
+            markOption('tr-yellow-', ['on', 'off'], on ? 'on' : 'off');
+            playPositiveSound('E5');
+        }
+        function setTrafficSpeed(s) {
+            trState.speed = s; savePref('trSpeed', s);
+            markOption('tr-speed-', ['slow', 'medium', 'fast'], s);
+            playPositiveSound('E5');
+        }
+        const randIn = ([a, b]) => a + Math.random() * (b - a);
+        function setTrLight(light, now) {
+            trState.light = light;
+            const cfg = TR_SPEED[trState.speed];
+            document.getElementById('tr-light-red').className = `w-12 h-12 sm:w-16 sm:h-16 rounded-full ${light === 'red' ? 'bg-red-500 shadow-[0_0_30px_rgba(239,68,68,0.9)]' : 'bg-red-900/40'}`;
+            document.getElementById('tr-light-yellow').className = `w-12 h-12 sm:w-16 sm:h-16 rounded-full ${light === 'yellow' ? 'bg-yellow-400 shadow-[0_0_30px_rgba(250,204,21,0.9)]' : 'bg-yellow-900/40'}`;
+            document.getElementById('tr-light-green').className = `w-12 h-12 sm:w-16 sm:h-16 rounded-full ${light === 'green' ? 'bg-green-500 shadow-[0_0_30px_rgba(34,197,94,0.9)]' : 'bg-green-900/40'}`;
+            if (light === 'green') { trState.nextChange = now + randIn(cfg.green); playPositiveSound('C5'); }
+            else if (light === 'yellow') { trState.nextChange = now + TR_YELLOW_MS; playPositiveSound('G4'); }
+            else if (light === 'red') {
+                trState.nextChange = now + randIn(cfg.red); trState.redSince = now;
+                trState.penalized = false; trState.heldAtRed = trState.holding;
+                playGentleNudge();
+            }
+            renderTrPad();
+        }
+        function renderTrPad() {
+            const pad = document.getElementById('tr-pad');
+            const ins = document.getElementById('tr-instruction');
+            if (!trState.running) {
+                pad.textContent = '👆 按「開始」';
+                pad.className = 'w-full max-w-2xl h-32 sm:h-40 rounded-3xl bg-white border-4 border-slate-200 shadow-md flex items-center justify-center text-2xl sm:text-3xl font-black text-slate-400 cursor-pointer select-none';
+                return;
+            }
+            const base = 'w-full max-w-2xl h-32 sm:h-40 rounded-3xl border-4 shadow-md flex items-center justify-center text-2xl sm:text-3xl font-black cursor-pointer select-none transition-colors ';
+            if (trState.light === 'green') {
+                pad.className = base + (trState.holding ? 'bg-green-400 border-green-500 text-white' : 'bg-green-100 border-green-300 text-green-700');
+                pad.textContent = trState.holding ? '🐢 走走走～' : '👆 按住這裡讓烏龜走';
+                ins.textContent = '綠燈：按住走！';
+            } else if (trState.light === 'yellow') {
+                pad.className = base + 'bg-yellow-100 border-yellow-300 text-yellow-700';
+                pad.textContent = '🟡 準備停下來…';
+                ins.textContent = '黃燈：準備放手';
+            } else {
+                pad.className = base + (trState.holding ? 'bg-rose-200 border-rose-400 text-rose-700' : 'bg-slate-100 border-slate-300 text-slate-500');
+                pad.textContent = trState.holding ? '✋ 紅燈！放開手' : '🛑 停住了，好棒！';
+                ins.textContent = '紅燈：手放開，等綠燈';
+            }
+        }
+        function startTraffic() {
+            hideResultCard('tr-result');
+            Object.assign(trState, { running: true, holding: false, pos: 0, elapsed: 0, stops: 0, runs: 0, last: performance.now() });
+            ['tr-stops', 'tr-runs'].forEach(id => document.getElementById(id).textContent = 0);
+            setTrLight('green', performance.now());
+            updateTrTurtle();
+            updateDockPrimaryButton();
+            requestAnimationFrame(trafficLoop);
+        }
+        function stopTraffic() {
+            trState.running = false; trState.holding = false;
+            setTrLight('off', performance.now());
+            document.getElementById('tr-instruction').textContent = '綠燈按住走，紅燈馬上放手！';
+            updateDockPrimaryButton();
+        }
+        function updateTrTurtle() {
+            document.getElementById('tr-turtle').style.left = `calc(${(trState.pos * 100).toFixed(2)}% - ${(trState.pos * 5).toFixed(2)}rem)`;
+        }
+        function trafficLoop(now) {
+            if (!trState.running || currentMode !== 'traffic') return;
+            const dt = Math.min((now - trState.last) / 1000, 0.1);
+            trState.last = now;
+            trState.elapsed += dt;
+            document.getElementById('tr-time').textContent = trState.elapsed.toFixed(1);
+
+            if (now >= trState.nextChange) {
+                if (trState.light === 'green') setTrLight(trState.yellow ? 'yellow' : 'red', now);
+                else if (trState.light === 'yellow') setTrLight('red', now);
+                else if (trState.light === 'red') {
+                    if (!trState.penalized) { trState.stops++; document.getElementById('tr-stops').textContent = trState.stops; }
+                    setTrLight('green', now);
+                }
+            }
+            if (trState.holding && (trState.light === 'green' || trState.light === 'yellow')) {
+                trState.pos = Math.min(1, trState.pos + dt * TR_MOVE_PER_SEC);
+            }
+            if (trState.light === 'red' && trState.holding && !trState.penalized && now - trState.redSince > TR_GRACE_MS) {
+                trState.penalized = true;
+                trState.runs++;
+                document.getElementById('tr-runs').textContent = trState.runs;
+                trState.pos = Math.max(0, trState.pos - 0.08);
+                const t = document.getElementById('tr-turtle');
+                t.classList.remove('animate-gentle-shake'); void t.offsetWidth; t.classList.add('animate-gentle-shake');
+                playGentleNudge();
+            }
+            updateTrTurtle();
+            if (trState.pos >= 1) return finishTraffic();
+            requestAnimationFrame(trafficLoop);
+        }
+        function finishTraffic() {
+            const { stops, runs, elapsed } = trState;
+            trState.running = false; trState.holding = false;
+            setTrLight('off', performance.now());
+            updateDockPrimaryButton();
+            showResultCard('tr-result', {
+                emoji: '🐢', title: '烏龜到終點了！',
+                body: `花了 <strong class="font-num">${elapsed.toFixed(1)}</strong> 秒<br>紅燈停住 <strong class="font-num text-emerald-600 text-2xl">${stops}</strong> 次・闖紅燈 <strong class="font-num text-rose-500">${runs}</strong> 次`,
+                stars: runs === 0 ? 2 : 1, again: startTraffic
+            });
+        }
+        (function bindTrafficPad() {
+            const pad = document.getElementById('tr-pad');
+            pad.addEventListener('pointerdown', e => {
+                e.preventDefault(); ensureAudio();
+                if (!trState.running) return;
+                trState.holding = true; renderTrPad();
+            });
+            const up = () => { if (trState.holding) { trState.holding = false; renderTrPad(); } };
+            window.addEventListener('pointerup', up);
+            window.addEventListener('pointercancel', up);
+        })();
+
+        function initExtraGames() {
+            buildMemGrid();
+            markOption('mem-start-', [2, 3, 4], memState.start);
+            markOption('mem-order-', ['forward', 'backward'], memState.order);
+            memState.len = memState.start; updateMemLabels();
+            markOption('sw-every-', [6, 3, 0], swState.every);
+            markOption('tr-yellow-', ['on', 'off'], trState.yellow ? 'on' : 'off');
+            markOption('tr-speed-', ['slow', 'medium', 'fast'], trState.speed);
+        }
+
+
+        /* =====================================================================
            5. 系統啟動與視窗縮放監聽
            ===================================================================== */
         window.addEventListener('resize', () => {
@@ -1464,6 +1992,7 @@
             resizeGoNoGoCanvas();
             renderBreatheSec();
             resetBreatheTouch();
+            initExtraGames();
             requestAnimationFrame(renderGoNoGoLoop);
         };
     </script>
