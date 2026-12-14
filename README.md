@@ -16,6 +16,8 @@
 
 不需要安裝或建置，用瀏覽器開 `index.html` 就好。
 
+線上玩：https://weiduck.github.io/focus-magic-board/
+
 **需要網路**：Tailwind、Tone.js（音效）、Google Fonts 都從 CDN 載入。
 
 ## 資料
