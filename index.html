@@ -158,7 +158,7 @@
                 <button id="home-card-ears" onclick="switchMode('ears')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-sky-100 to-indigo-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🎧</span>
                     <span class="text-lg sm:text-2xl font-black text-slate-800">耳朵偵探</span>
-                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">聽到「So」才拍，Do、Re、Mi、Fa 不拍</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">C 大調八個音裡，聽到「So」才拍</span>
                 </button>
                 <button id="home-card-nback" onclick="switchMode('nback')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-pink-100 to-violet-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🃏</span>
@@ -382,7 +382,7 @@
 
         <!-- 模式八：耳朵偵探（聽覺選擇注意） -->
         <section id="mode-ears" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-sky-50 via-indigo-50 to-indigo-100 border-4 border-white shadow-inner p-3 sm:p-5">
-            <h2 id="ear-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」，先聽 Do Re Mi Fa So 🎵</h2>
+            <h2 id="ear-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」，先聽 C 大調 Do Re Mi… 🎵</h2>
             <div class="flex-1 min-h-0 flex items-center justify-center">
                 <div id="ear-wave" class="w-40 h-40 sm:w-56 sm:h-56 rounded-full bg-white border-8 border-indigo-200 shadow-xl flex items-center justify-center text-7xl sm:text-8xl">👂</div>
             </div>
@@ -532,7 +532,7 @@
                     <button onclick="setEarLevel(2)" id="ear-level-2" class="py-2 rounded-xl">標準</button>
                     <button onclick="setEarLevel(3)" id="ear-level-3" class="py-2 rounded-xl">挑戰</button>
                 </div>
-                <div class="text-xs text-slate-500 px-1">簡單：慢，只混 Do、Re。標準：多一個 Mi。挑戰：快，再加上跟 So 最近的 Fa、La。一局 20 聲，6 聲是 So，要開音效。</div>
+                <div class="text-xs text-slate-500 px-1">開始前先彈一次 C 大調（Do Re Mi Fa So La Si 高音Do）。簡單：慢，只混 Do、Re、高音 Do。標準：再加 Mi、Si。挑戰：快，C 大調全部的音都會出現，包括跟 So 最近的 Fa、La。一局 20 聲，6 聲是 So，要開音效。</div>
             </div>
             <div id="setting-group-nback" class="hidden space-y-2">
                 <div class="text-sm font-bold text-slate-500">🃏 一樣就拍：難度</div>
@@ -2234,8 +2234,9 @@
         /* =====================================================================
            4h. 模式八：耳朵偵探（聽覺選擇注意：只對目標聲音反應）
            ===================================================================== */
-        const EAR_LEVELS = { 1: { gap: 2300, kinds: ['do', 're'] }, 2: { gap: 1900, kinds: ['do', 're', 'mi'] }, 3: { gap: 1500, kinds: ['do', 're', 'mi', 'fa', 'la'] } };
-        const EAR_NOTES = { do: 'C5', re: 'D5', mi: 'E5', fa: 'F5', so: 'G5', la: 'A5' };
+        const EAR_LEVELS = { 1: { gap: 2300, kinds: ['do', 're', 'do2'] }, 2: { gap: 1900, kinds: ['do', 're', 'mi', 'si', 'do2'] }, 3: { gap: 1500, kinds: ['do', 're', 'mi', 'fa', 'la', 'si', 'do2'] } };
+        const EAR_NOTES = { do: 'C5', re: 'D5', mi: 'E5', fa: 'F5', so: 'G5', la: 'A5', si: 'B5', do2: 'C6' };
+        const EAR_NAMES = { do: 'Do', re: 'Re', mi: 'Mi', fa: 'Fa', so: 'So', la: 'La', si: 'Si', do2: '高音Do' };
         const EAR_TARGET = 'so';
         const EAR_TOTAL = 20, EAR_TARGETS = 6;
         const earState = { level: levelPref('earLevel'), running: false, seq: [], i: -1, hit: 0, fa: 0, responded: false, token: 0 };
@@ -2276,10 +2277,9 @@
             Object.assign(earState, { running: true, seq: buildEarSeq(), i: -1, hit: 0, fa: 0, responded: true });
             setEarLabels(); updateDockPrimaryButton();
             const ins = document.getElementById('ear-instruction'), wave = document.getElementById('ear-wave');
-            const names = { do: 'Do', re: 'Re', mi: 'Mi', fa: 'Fa', so: 'So' };
-            for (const k of ['do', 're', 'mi', 'fa', 'so']) {
-                await sleepMs(650); if (!alive()) return;
-                ins.textContent = '🎵 先聽：' + names[k]; wave.textContent = names[k]; earPlay(k); pulseEar();
+            for (const k of Object.keys(EAR_NOTES)) {
+                await sleepMs(600); if (!alive()) return;
+                ins.textContent = '🎵 C 大調：' + EAR_NAMES[k]; wave.textContent = k === 'do2' ? 'Do↑' : EAR_NAMES[k]; earPlay(k); pulseEar();
             }
             await sleepMs(1100); if (!alive()) return;
             ins.textContent = '⭐ 記住這個音：So';
@@ -2301,7 +2301,7 @@
         }
         function stopEars() {
             earState.running = false; earState.token++; earState.i = -1;
-            document.getElementById('ear-instruction').textContent = '按「開始」，先聽 Do Re Mi Fa So 🎵';
+            document.getElementById('ear-instruction').textContent = '按「開始」，先聽 C 大調 Do Re Mi… 🎵';
             document.getElementById('ear-wave').textContent = '👂';
             updateDockPrimaryButton();
         }
