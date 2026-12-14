@@ -160,10 +160,10 @@
                     <span class="text-lg sm:text-2xl font-black text-slate-800">耳朵偵探</span>
                     <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">C 大調八個音裡，聽到「So」才拍</span>
                 </button>
-                <button id="home-card-nback" onclick="switchMode('nback')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-pink-100 to-violet-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
-                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🃏</span>
-                    <span class="text-lg sm:text-2xl font-black text-slate-800">一樣就拍</span>
-                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">跟上一張一樣才拍，不一樣要忍住</span>
+                <button id="home-card-missing" onclick="switchMode('missing')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-lime-100 to-emerald-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
+                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🌙</span>
+                    <span class="text-lg sm:text-2xl font-black text-slate-800">誰不見了？</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">天黑時偷溜走一隻，天亮找出是誰</span>
                 </button>
             </div>
         </section>
@@ -395,24 +395,24 @@
             <div id="ear-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
         </section>
 
-        <!-- 模式九：一樣就拍（N-back 記憶更新） -->
-        <section id="mode-nback" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-pink-50 via-fuchsia-50 to-violet-100 border-4 border-white shadow-inner p-3 sm:p-5">
-            <h2 id="nb-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」：跟上一張一樣就拍！</h2>
-            <div class="flex-1 min-h-0 flex items-center justify-center">
-                <div id="nb-card" class="w-40 h-52 sm:w-56 sm:h-72" style="perspective:1200px">
-                    <div id="nb-inner" class="relative w-full h-full" style="transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.34,1.45,0.6,1)">
-                        <div class="absolute inset-0 rounded-3xl border-8 border-white shadow-xl flex items-center justify-center text-6xl sm:text-7xl" style="backface-visibility:hidden;-webkit-backface-visibility:hidden;background:repeating-linear-gradient(45deg,#8b5cf6 0 14px,#a78bfa 14px 28px)"><span class="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-white/90 flex items-center justify-center shadow-inner">⭐</span></div>
-                        <div id="nb-front" class="absolute inset-0 rounded-3xl bg-white border-8 border-violet-200 shadow-xl flex items-center justify-center text-8xl sm:text-9xl transition-colors" style="backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg)"></div>
-                    </div>
+        <!-- 模式九：誰不見了？（視覺工作記憶） -->
+        <section id="mode-missing" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-sky-100 via-lime-50 to-emerald-100 border-4 border-white shadow-inner p-3 sm:p-5">
+            <h2 id="ms-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」：記住草地上有誰 👀</h2>
+            <div id="ms-stage" class="relative flex-1 min-h-0 w-full max-w-4xl my-2 rounded-3xl bg-gradient-to-b from-lime-200 to-emerald-300 border-4 border-white shadow-lg overflow-hidden">
+                <div id="ms-field" class="absolute inset-0"></div>
+                <div id="ms-timer" class="absolute left-0 bottom-0 h-2 bg-amber-400 rounded-r-full" style="width:0%"></div>
+                <div id="ms-night" class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-indigo-950 text-white opacity-0 pointer-events-none transition-opacity duration-700">
+                    <div class="text-7xl sm:text-8xl">🌙</div>
+                    <div id="ms-night-text" class="text-xl sm:text-3xl font-black">天黑了…</div>
+                    <div id="ms-steps" class="text-3xl sm:text-4xl h-12"></div>
                 </div>
             </div>
             <div class="w-full flex items-center justify-center gap-6 text-sm sm:text-lg font-bold text-slate-600 mb-2">
-                <span>✅ 找到 <span id="nb-hit" class="font-num text-emerald-600">0</span></span>
-                <span>😮 拍錯 <span id="nb-fa" class="font-num text-rose-500">0</span></span>
-                <span>還有 <span id="nb-left" class="font-num">20</span> 張</span>
+                <span>✅ 一次就找到 <span id="ms-hit" class="font-num text-emerald-600">0</span></span>
+                <span>第 <span id="ms-round" class="font-num">0</span> / 5 回</span>
             </div>
-            <div id="nb-pad" class="w-full max-w-2xl h-28 sm:h-36 rounded-3xl bg-white border-4 border-slate-200 shadow-md flex items-center justify-center text-2xl sm:text-3xl font-black text-slate-500 cursor-pointer select-none" style="touch-action:none">✋ 一樣！</div>
-            <div id="nb-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
+            <div id="ms-choices" class="w-full max-w-3xl h-24 sm:h-32 flex items-center justify-center gap-3 sm:gap-5"></div>
+            <div id="ms-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
         </section>
 
     </main>
@@ -539,14 +539,14 @@
                 </div>
                 <div class="text-xs text-slate-500 px-1">開始前先彈一次 C 大調（Do Re Mi Fa So La Si 高音Do）。簡單：慢，只混 Do、Re、高音 Do。標準：再加 Mi、Si。挑戰：快，C 大調全部的音都會出現，包括跟 So 最近的 Fa、La。一局 20 聲，6 聲是 So，要開音效。</div>
             </div>
-            <div id="setting-group-nback" class="hidden space-y-2">
-                <div class="text-sm font-bold text-slate-500">🃏 一樣就拍：難度</div>
+            <div id="setting-group-missing" class="hidden space-y-2">
+                <div class="text-sm font-bold text-slate-500">🌙 誰不見了？：難度</div>
                 <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
-                    <button onclick="setNbLevel(1)" id="nb-level-1" class="py-2 rounded-xl">簡單</button>
-                    <button onclick="setNbLevel(2)" id="nb-level-2" class="py-2 rounded-xl">標準</button>
-                    <button onclick="setNbLevel(3)" id="nb-level-3" class="py-2 rounded-xl">挑戰</button>
+                    <button onclick="setMsLevel(1)" id="ms-level-1" class="py-2 rounded-xl">簡單</button>
+                    <button onclick="setMsLevel(2)" id="ms-level-2" class="py-2 rounded-xl">標準</button>
+                    <button onclick="setMsLevel(3)" id="ms-level-3" class="py-2 rounded-xl">挑戰</button>
                 </div>
-                <div class="text-xs text-slate-500 px-1">簡單：跟上一張比，每張 3 秒。標準：跟上一張比，每張 2 秒。挑戰：跟「前前一張」比，每張 3 秒。一局 20 張。</div>
+                <div class="text-xs text-slate-500 px-1">簡單：4 隻動物，3 個答案選。標準：6 隻動物，4 個答案選。挑戰：6 隻動物，天亮後大家會換位置，只能記「誰」不能記「位置」。一局 5 回。</div>
             </div>
 
             <!-- 通用白板控制 -->
@@ -659,7 +659,7 @@
         /**
          * 教師設定彈窗開關
          */
-        const GAME_MODES = ['gonogo', 'schulte', 'breathe', 'memory', 'switch', 'traffic', 'cups', 'ears', 'nback'];
+        const GAME_MODES = ['gonogo', 'schulte', 'breathe', 'memory', 'switch', 'traffic', 'cups', 'ears', 'missing'];
         function openSettings() {
             GAME_MODES.forEach(m => {
                 document.getElementById(`setting-group-${m}`).classList.toggle('hidden', m !== currentMode);
@@ -693,7 +693,7 @@
                 btn.textContent = '🔄 重新洗牌';
                 btn.className = 'btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base whitespace-nowrap';
             } else {
-                const running = { memory: memState.running, switch: swState.running, traffic: trState.running, cups: cupState.running, ears: earState.running, nback: nbState.running }[currentMode];
+                const running = { memory: memState.running, switch: swState.running, traffic: trState.running, cups: cupState.running, ears: earState.running, missing: msState.running }[currentMode];
                 btn.textContent = running ? '⏹ 結束本次' : '▶ 開始挑戰';
                 btn.className = `btn-tactile px-4 py-2 sm:px-6 sm:py-2.5 rounded-2xl font-bold text-sm sm:text-base whitespace-nowrap text-white ${running ? 'bg-rose-500 hover:bg-rose-600' : 'bg-indigo-600 hover:bg-indigo-700'}`;
             }
@@ -714,8 +714,8 @@
                 cupState.running ? stopCups() : startCups();
             } else if (currentMode === 'ears') {
                 earState.running ? stopEars() : startEars();
-            } else if (currentMode === 'nback') {
-                nbState.running ? stopNback() : startNback();
+            } else if (currentMode === 'missing') {
+                msState.running ? stopMissing() : startMissing();
             }
         }
 
@@ -787,7 +787,7 @@
             if (mode !== 'traffic' && trState.running) stopTraffic();
             if (mode !== 'cups' && cupState.running) stopCups();
             if (mode !== 'ears' && earState.running) stopEars();
-            if (mode !== 'nback' && nbState.running) stopNback();
+            if (mode !== 'missing' && msState.running) stopMissing();
 
             // 更新分頁按鈕外觀
             document.querySelectorAll('.mode-tab').forEach(btn => {
@@ -2336,106 +2336,151 @@
         }
 
         /* =====================================================================
-           4i. 模式九：一樣就拍（N-back 工作記憶更新）
+           4i. 模式九：誰不見了？（視覺工作記憶：記住一組，找出少了誰）
            ===================================================================== */
-        const NB_LEVELS = { 1: { n: 1, show: 3000 }, 2: { n: 1, show: 2000 }, 3: { n: 2, show: 3000 } };
-        const NB_TOTAL = 20, NB_TARGETS = 6, NB_ANIMALS = ['🐶', '🐱', '🐰', '🐻', '🐼', '🐸'];
-        const nbState = { level: levelPref('nbLevel'), running: false, seq: [], i: -1, hit: 0, fa: 0, targets: 0, responded: false, token: 0 };
-        function setNbLevel(n) {
-            if (nbState.running) stopNback();
-            nbState.level = n; savePref('nbLevel', n);
-            markOption('nb-level-', [1, 2, 3], n); renderNbIntro(); playPositiveSound('E5');
+        const MS_LEVELS = { 1: { n: 4, choices: 3, look: 5000, shuffle: false }, 2: { n: 6, choices: 4, look: 6000, shuffle: false }, 3: { n: 6, choices: 4, look: 6000, shuffle: true } };
+        const MS_ROUNDS = 5;
+        const MS_ANIMALS = [['🐶', '小狗'], ['🐱', '小貓'], ['🐰', '兔子'], ['🐻', '熊熊'], ['🐼', '熊貓'], ['🐸', '青蛙'], ['🦊', '狐狸'], ['🐷', '小豬'], ['🐵', '猴子'], ['🐔', '小雞'], ['🐧', '企鵝'], ['🐯', '老虎']];
+        const MS_SLOTS = { 4: [[22, 35], [52, 28], [78, 40], [40, 70]], 6: [[17, 30], [45, 24], [75, 30], [25, 70], [55, 72], [83, 68]] };
+        const msState = { level: levelPref('msLevel'), running: false, round: 0, hit: 0, token: 0, onstage: [], gone: -1, answering: false, firstTry: true };
+        function setMsLevel(n) {
+            if (msState.running) stopMissing();
+            msState.level = n; savePref('msLevel', n);
+            markOption('ms-level-', [1, 2, 3], n); renderMsField(null); playPositiveSound('E5');
         }
-        const nbRuleText = () => NB_LEVELS[nbState.level].n === 1 ? '跟上一張一樣' : '跟「前前一張」一樣';
-        function renderNbIntro() {
-            document.getElementById('nb-instruction').textContent = `按「開始」：${nbRuleText()}就拍！`;
+        const msName = e => (MS_ANIMALS.find(a => a[0] === e) || ['', ''])[1];
+        function shuffled(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        // list: [{e, slot}] or null（顯示示意）
+        function renderMsField(list, emptySlot = -1) {
+            const field = document.getElementById('ms-field');
+            const slots = MS_SLOTS[MS_LEVELS[msState.level].n];
+            if (!list) list = MS_ANIMALS.slice(0, slots.length).map((a, i) => ({ e: a[0], slot: i }));
+            field.innerHTML = list.map(it => `<div data-slot="${it.slot}" class="ms-animal absolute -translate-x-1/2 -translate-y-1/2 text-6xl sm:text-8xl drop-shadow-lg select-none" style="left:${slots[it.slot][0]}%;top:${slots[it.slot][1]}%">${it.e}</div>`).join('')
+                + (emptySlot >= 0 ? `<div id="ms-empty" class="absolute -translate-x-1/2 -translate-y-1/2 w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-dashed border-white/80 bg-white/30 flex items-center justify-center text-4xl sm:text-5xl font-black text-white" style="left:${slots[emptySlot][0]}%;top:${slots[emptySlot][1]}%">？</div>` : '');
+            field.querySelectorAll('.ms-animal').forEach((el, i) => el.animate([{ transform: 'translate(-50%,-50%) scale(0.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 420, delay: i * 70, fill: 'backwards' }));
         }
-        function buildNbSeq() {
-            const n = NB_LEVELS[nbState.level].n;
-            const pool = [...Array(NB_TOTAL - n).keys()].map(x => x + n);
-            for (let i = pool.length - 1; i > 0; i--) { const j = randInt(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-            const tgt = new Set(pool.slice(0, NB_TARGETS));
-            const seq = [];
-            for (let i = 0; i < NB_TOTAL; i++) {
-                if (tgt.has(i)) { seq.push(seq[i - n]); continue; }
-                let a;
-                do { a = NB_ANIMALS[randInt(NB_ANIMALS.length)]; } while ((i >= n && a === seq[i - n]) || (i >= 1 && a === seq[i - 1]));
-                seq.push(a);
-            }
-            return seq;
+        function setMsLabels() {
+            document.getElementById('ms-hit').textContent = msState.hit;
+            document.getElementById('ms-round').textContent = msState.round;
         }
-        const nbIsTarget = i => { const n = NB_LEVELS[nbState.level].n; return i >= n && nbState.seq[i] === nbState.seq[i - n]; };
-        function setNbLabels() {
-            document.getElementById('nb-hit').textContent = nbState.hit;
-            document.getElementById('nb-fa').textContent = nbState.fa;
-            document.getElementById('nb-left').textContent = Math.max(0, NB_TOTAL - nbState.i - 1);
+        function msNight(on, text = '天黑了…') {
+            const n = document.getElementById('ms-night');
+            document.getElementById('ms-night-text').textContent = text;
+            n.style.opacity = on ? '1' : '0';
         }
-        async function startNback() {
-            hideResultCard('nb-result');
-            const token = ++nbState.token, cfg = NB_LEVELS[nbState.level];
-            const alive = () => nbState.running && token === nbState.token;
-            const seq = buildNbSeq();
-            Object.assign(nbState, { running: true, seq, i: -1, hit: 0, fa: 0, responded: true, targets: seq.filter((_, i) => i >= cfg.n && seq[i] === seq[i - cfg.n]).length });
-            setNbLabels(); updateDockPrimaryButton();
-            const front = document.getElementById('nb-front'), ins = document.getElementById('nb-instruction');
-            ins.textContent = `👀 ${nbRuleText()}就拍「一樣！」`;
-            nbFlip(false);
-            await sleepMs(1500); if (!alive()) return;
-            for (let i = 0; i < NB_TOTAL; i++) {
-                front.className = front.className.replace(/border-(emerald|rose)-\d+/g, 'border-violet-200');
-                front.textContent = seq[i];
-                nbState.i = i; nbState.responded = false; setNbLabels();
-                nbFlip(true); playNbFlipSound();
-                await sleepMs(cfg.show); if (!alive()) return;
-                nbFlip(false);
-                await sleepMs(550); if (!alive()) return;
-            }
-            finishNback();
-        }
-        function nbFlip(faceUp) {
-            document.getElementById('nb-inner').style.transform = faceUp ? 'rotateY(180deg)' : 'rotateY(0deg)';
-        }
-        let nbFlipSynth = null;
-        function playNbFlipSound() {
+        let msStepSynth = null;
+        function playMsSteps() {
             if (typeof Tone === 'undefined' || !soundEnabled || Tone.context.state !== 'running') return;
-            if (!nbFlipSynth) { nbFlipSynth = new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.002, decay: 0.08, sustain: 0 } }).toDestination(); nbFlipSynth.volume.value = -22; }
-            try { nbFlipSynth.triggerAttackRelease(0.06); } catch (e) {}
+            if (!msStepSynth) { msStepSynth = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 2, envelope: { attack: 0.001, decay: 0.12, sustain: 0 } }).toDestination(); msStepSynth.volume.value = -12; }
+            const t = Tone.now();
+            ['G2', 'E2', 'G2', 'E2'].forEach((note, i) => { try { msStepSynth.triggerAttackRelease(note, 0.08, t + i * 0.28); } catch (e) {} });
         }
-        function stopNback() {
-            nbState.running = false; nbState.token++; nbState.i = -1;
-            nbFlip(false);
-            renderNbIntro(); updateDockPrimaryButton();
-        }
-        function handleNbTap() {
-            if (!nbState.running || nbState.i < 0 || nbState.responded) return;
+        async function startMissing() {
             ensureAudio();
-            nbState.responded = true;
-            const pad = document.getElementById('nb-pad'), card = document.getElementById('nb-card'), front = document.getElementById('nb-front');
-            if (nbIsTarget(nbState.i)) {
-                nbState.hit++;
-                playPositiveSound('E5');
-                flashPad(pad, 'bg-emerald-100 border-emerald-400');
-                front.className = front.className.replace('border-violet-200', 'border-emerald-400');
-            } else {
-                nbState.fa++;
-                playGentleNudge();
-                flashPad(pad, 'bg-rose-100 border-rose-300'); shakeEl(card);
+            hideResultCard('ms-result');
+            const token = ++msState.token;
+            Object.assign(msState, { running: true, round: 0, hit: 0 });
+            setMsLabels(); updateDockPrimaryButton();
+            const alive = () => msState.running && token === msState.token;
+            for (let r = 1; r <= MS_ROUNDS; r++) {
+                msState.round = r; setMsLabels();
+                const ok = await playMsRound(alive);
+                if (!ok) return;
+                await sleepMs(1400); if (!alive()) return;
             }
-            setNbLabels();
+            finishMissing();
         }
-        function finishNback() {
-            const { hit, fa, targets } = nbState;
-            nbState.running = false; nbState.i = -1; updateDockPrimaryButton();
-            nbFlip(false);
-            showResultCard('nb-result', {
-                emoji: '🃏', title: '20 張看完了！',
-                body: `找到 <strong class="font-num text-2xl text-emerald-600">${hit}</strong> / ${targets} 次一樣・拍錯 <strong class="font-num text-rose-500">${fa}</strong> 次`,
-                stars: hit >= targets - 1 && fa <= 2 ? 2 : (hit > 0 ? 1 : 0), again: startNback
+        async function playMsRound(alive) {
+            const cfg = MS_LEVELS[msState.level];
+            const ins = document.getElementById('ms-instruction'), choicesEl = document.getElementById('ms-choices'), timer = document.getElementById('ms-timer');
+            choicesEl.innerHTML = '';
+            const pick = shuffled(MS_ANIMALS).slice(0, cfg.n).map(a => a[0]);
+            const onstage = pick.map((e, i) => ({ e, slot: i }));
+            const goneIdx = randInt(cfg.n), gone = onstage[goneIdx];
+            msNight(false);
+            renderMsField(onstage);
+            ins.textContent = `👀 第 ${msState.round} 回：記住草地上有誰！`;
+            timer.style.transition = 'none'; timer.style.width = '100%'; void timer.offsetWidth;
+            timer.style.transition = `width ${cfg.look}ms linear`; timer.style.width = '0%';
+            await sleepMs(cfg.look); if (!alive()) return false;
+            ins.textContent = '🌙 天黑了，閉上眼睛…';
+            msNight(true, '天黑了…');
+            const steps = document.getElementById('ms-steps'); steps.textContent = '';
+            await sleepMs(800); if (!alive()) return false;
+            msNight(true, '有一隻偷偷溜走了…'); playMsSteps();
+            for (let k = 0; k < 4; k++) { steps.textContent = '🐾'.repeat(k + 1); await sleepMs(280); if (!alive()) return false; }
+            await sleepMs(500); if (!alive()) return false;
+            let rest = onstage.filter((_, i) => i !== goneIdx), empty = gone.slot;
+            if (cfg.shuffle) {
+                const slots = shuffled([...Array(cfg.n).keys()]);
+                rest = rest.map((it, i) => ({ e: it.e, slot: slots[i] }));
+                empty = -1;
+            }
+            renderMsField(rest, empty);
+            steps.textContent = '';
+            msNight(false);
+            ins.textContent = '☀️ 天亮了！誰不見了？';
+            const decoys = shuffled(MS_ANIMALS.map(a => a[0]).filter(e => !pick.includes(e))).slice(0, cfg.choices - 1);
+            const opts = shuffled([gone.e, ...decoys]);
+            choicesEl.innerHTML = opts.map(e => `<button data-e="${e}" class="ms-choice btn-tactile h-full aspect-square rounded-3xl bg-white border-4 border-slate-200 shadow-md text-5xl sm:text-7xl">${e}</button>`).join('');
+            msState.firstTry = true;
+            return await new Promise(resolve => {
+                const finish = async correct => {
+                    choicesEl.querySelectorAll('button').forEach(b => b.disabled = true);
+                    if (correct && msState.firstTry) msState.hit++;
+                    setMsLabels();
+                    const name = msName(gone.e);
+                    ins.textContent = correct ? `🎉 對！是${name}！` : `原來是${name}躲起來了`;
+                    // 不見的動物從草叢跳回來
+                    const field = document.getElementById('ms-field');
+                    const slots = MS_SLOTS[cfg.n];
+                    const back = document.createElement('div');
+                    const at = empty >= 0 ? empty : [...Array(cfg.n).keys()].find(s => !rest.some(it => it.slot === s));
+                    back.className = 'absolute -translate-x-1/2 -translate-y-1/2 text-6xl sm:text-8xl drop-shadow-lg';
+                    back.style.left = slots[at][0] + '%'; back.style.top = slots[at][1] + '%';
+                    back.textContent = gone.e;
+                    const ph = document.getElementById('ms-empty'); if (ph) ph.remove();
+                    field.appendChild(back);
+                    back.animate([{ transform: 'translate(-50%,10%) scale(0.2)', opacity: 0 }, { transform: 'translate(-50%,-90%) scale(1.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 650, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+                    resolve(alive());
+                };
+                choicesEl.querySelectorAll('button').forEach(b => {
+                    b.onclick = () => {
+                        if (!alive()) { resolve(false); return; }
+                        if (b.dataset.e === gone.e) {
+                            b.classList.replace('border-slate-200', 'border-emerald-400'); b.classList.add('bg-emerald-50');
+                            playCelebrationChime(); finish(true);
+                        } else {
+                            msState.firstTry = false; b.disabled = true; b.classList.add('opacity-40');
+                            playGentleNudge(); shakeEl(b);
+                            ins.textContent = `不是${msName(b.dataset.e)}喔，再想想！`;
+                        }
+                    };
+                });
+                msState.cancel = () => resolve(false);
+            });
+        }
+        function stopMissing() {
+            msState.running = false; msState.token++;
+            if (msState.cancel) { msState.cancel(); msState.cancel = null; }
+            msNight(false);
+            document.getElementById('ms-choices').innerHTML = '';
+            document.getElementById('ms-timer').style.width = '0%';
+            document.getElementById('ms-instruction').textContent = '按「開始」：記住草地上有誰 👀';
+            renderMsField(null); updateDockPrimaryButton();
+        }
+        function finishMissing() {
+            const { hit } = msState;
+            msState.running = false; msState.cancel = null; updateDockPrimaryButton();
+            document.getElementById('ms-choices').innerHTML = '';
+            showResultCard('ms-result', {
+                emoji: '🌙', title: '草地偵探完成！',
+                body: `一次就找到 <strong class="font-num text-2xl text-emerald-600">${hit}</strong> / ${MS_ROUNDS} 隻躲起來的動物`,
+                stars: hit >= 4 ? 2 : (hit > 0 ? 1 : 0), again: startMissing
             });
         }
         (function bindStreamPads() {
             document.getElementById('ear-pad').addEventListener('pointerdown', e => { e.preventDefault(); handleEarTap(); });
-            document.getElementById('nb-pad').addEventListener('pointerdown', e => { e.preventDefault(); handleNbTap(); });
         })();
 
         function initExtraGames() {
@@ -2446,7 +2491,7 @@
             markOption('tr-level-', ['slow', 'medium', 'fast'], trState.speed);
             markOption('cup-level-', [1, 2, 3], cupState.level); renderCupTable();
             markOption('ear-level-', [1, 2, 3], earState.level);
-            markOption('nb-level-', [1, 2, 3], nbState.level); renderNbIntro();
+            markOption('ms-level-', [1, 2, 3], msState.level); renderMsField(null);
         }
 
 
