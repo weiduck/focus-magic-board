@@ -324,6 +324,34 @@
                     <button onclick="setBreatheMode('touch')" id="breathe-mode-touch" class="py-2 rounded-xl bg-white text-teal-600 shadow-sm">👆 單點長按</button>
                     <button onclick="setBreatheMode('auto')" id="breathe-mode-auto" class="py-2 rounded-xl text-slate-500">🌊 全班自動</button>
                 </div>
+                <div class="text-sm font-bold text-slate-500 pt-2">⏱️ 呼吸秒數</div>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
+                        <span class="font-bold text-teal-700">😌 吸氣</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="stepBreatheSec('inhale',-1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">−</button>
+                            <span class="font-num font-bold text-xl w-16 text-center"><span id="sec-inhale">4</span> 秒</span>
+                            <button onclick="stepBreatheSec('inhale',1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">＋</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
+                        <span class="font-bold text-violet-700">✨ 停留 <span class="text-xs text-slate-400">（全班自動）</span></span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="stepBreatheSec('hold',-1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">−</button>
+                            <span class="font-num font-bold text-xl w-16 text-center"><span id="sec-hold">2</span> 秒</span>
+                            <button onclick="stepBreatheSec('hold',1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">＋</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
+                        <span class="font-bold text-indigo-700">🌬️ 吐氣</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="stepBreatheSec('exhale',-1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">−</button>
+                            <span class="font-num font-bold text-xl w-16 text-center"><span id="sec-exhale">4</span> 秒</span>
+                            <button onclick="stepBreatheSec('exhale',1)" class="btn-tactile w-10 h-10 rounded-xl bg-white border-2 border-slate-200 font-black text-lg">＋</button>
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-400">吸氣、吐氣 2～10 秒；停留 0～6 秒。設定會記在這台裝置上。</div>
+                </div>
             </div>
 
             <!-- 通用白板控制 -->
@@ -1154,6 +1182,33 @@
             autoTimer: 0
         };
 
+        // 老師可調的呼吸秒數（存在本機）
+        const BREATHE_LIMITS = { inhale: [2, 10], hold: [0, 6], exhale: [2, 10] };
+        const breatheSec = { inhale: 4, hold: 2, exhale: 4 };
+        try {
+            const saved = JSON.parse(localStorage.getItem('focusBoard.breatheSec') || '{}');
+            for (const k in BREATHE_LIMITS) {
+                const v = Number(saved[k]);
+                if (saved[k] !== undefined && Number.isFinite(v)) breatheSec[k] = Math.min(BREATHE_LIMITS[k][1], Math.max(BREATHE_LIMITS[k][0], Math.round(v)));
+            }
+        } catch (e) {}
+
+        function renderBreatheSec() {
+            for (const k in breatheSec) {
+                const el = document.getElementById(`sec-${k}`);
+                if (el) el.textContent = breatheSec[k];
+            }
+        }
+
+        function stepBreatheSec(key, delta) {
+            const [lo, hi] = BREATHE_LIMITS[key];
+            breatheSec[key] = Math.min(hi, Math.max(lo, breatheSec[key] + delta));
+            try { localStorage.setItem('focusBoard.breatheSec', JSON.stringify(breatheSec)); } catch (e) {}
+            renderBreatheSec();
+            breatheState.autoTimer = 0;
+            if (breatheState.mode === 'touch' && breatheState.phase === 'idle') resetBreatheTouch();
+        }
+
         const orbEl = document.getElementById('breathe-orb');
         const orbTarget = document.getElementById('breathe-orb-target');
         const ring1 = document.getElementById('breathe-ring-1');
@@ -1225,7 +1280,7 @@
             updateBreatheVisuals(
                 1, '🫧', '按住我',
                 '輕輕按住泡泡，慢慢吸氣',
-                '手指按住中間的魔法球 4 秒鐘，不要急喔～',
+                `手指按住中間的魔法球 ${breatheSec.inhale} 秒鐘，不要急喔～`,
                 'bg-gradient-to-tr from-teal-400 via-sky-300 to-indigo-300'
             );
         }
@@ -1251,7 +1306,7 @@
             breatheState.holding = false;
 
             if (breatheState.phase === 'ready_exhale') {
-                // 成功吸滿 4 秒，放開進入溫和吐氣階段
+                // 成功吸滿設定秒數，放開進入溫和吐氣階段
                 breatheState.phase = 'exhale';
                 breatheState.lastTick = performance.now();
                 playPositiveSound('E5');
@@ -1285,9 +1340,9 @@
             breatheState.lastTick = now;
 
             if (breatheState.phase === 'inhale' && breatheState.holding) {
-                breatheState.progress = Math.min(1, breatheState.progress + dt / 4.0); // 4秒吸氣
+                breatheState.progress = Math.min(1, breatheState.progress + dt / breatheSec.inhale);
                 const scale = 1 + breatheState.progress * 0.55;
-                const secLeft = Math.ceil((1 - breatheState.progress) * 4);
+                const secLeft = Math.ceil((1 - breatheState.progress) * breatheSec.inhale);
 
                 updateBreatheVisuals(
                     scale, '😌', `吸氣 ${secLeft}`,
@@ -1308,9 +1363,9 @@
                 }
                 requestAnimationFrame(runTouchBreatheLoop);
             } else if (breatheState.phase === 'exhale') {
-                breatheState.progress = Math.max(0, breatheState.progress - dt / 4.0); // 4秒吐氣
+                breatheState.progress = Math.max(0, breatheState.progress - dt / breatheSec.exhale);
                 const scale = 1 + breatheState.progress * 0.55;
-                const secLeft = Math.max(1, Math.ceil(breatheState.progress * 4));
+                const secLeft = Math.max(1, Math.ceil(breatheState.progress * breatheSec.exhale));
 
                 orbEl.style.transform = `scale(${scale})`;
                 ring1.style.transform = `scale(${0.9 + (scale - 1) * 1.4})`;
@@ -1335,7 +1390,7 @@
             }
         }
 
-        // 自動全班呼吸引導 (4秒吸 -> 2秒停留 -> 4秒吐)
+        // 自動全班呼吸引導（吸氣 -> 停留 -> 吐氣，秒數由老師設定）
         let autoBreatheActive = false;
         function startBreatheAuto() {
             autoBreatheActive = true;
@@ -1353,43 +1408,42 @@
             const dt = Math.min((now - breatheState.lastTick) / 1000, 0.1);
             breatheState.lastTick = now;
 
+            const A = breatheSec.inhale, H = breatheSec.hold, E = breatheSec.exhale;
+            const cycle = A + H + E;
             const prevTimer = breatheState.autoTimer;
-            breatheState.autoTimer = (breatheState.autoTimer + dt) % 10; // 10秒一循環
+            breatheState.autoTimer = (breatheState.autoTimer + dt) % cycle;
             const t = breatheState.autoTimer;
 
-            if (t < 4) {
-                // 0~4秒：吸氣
-                if (prevTimer >= 4 || prevTimer === 0) playPositiveSound('C5');
-                const p = t / 4;
+            if (t < A) {
+                if (prevTimer >= A || prevTimer === 0) playPositiveSound('C5');
+                const p = t / A;
                 updateBreatheVisuals(
-                    1 + p * 0.55, '😌', `吸氣 ${Math.ceil(4 - t)}`,
+                    1 + p * 0.55, '😌', `吸氣 ${Math.ceil(A - t)}`,
                     '全班一起：用鼻子慢慢吸氣',
                     '跟著魔法球一起變大～',
                     'bg-gradient-to-tr from-teal-400 via-emerald-300 to-sky-300'
                 );
-            } else if (t < 6) {
-                // 4~6秒：輕輕停留
-                if (prevTimer < 4) playPositiveSound('G5');
+            } else if (t < A + H) {
+                if (prevTimer < A) playPositiveSound('G5');
                 updateBreatheVisuals(
-                    1.55, '✨', `停留 ${Math.ceil(6 - t)}`,
+                    1.55, '✨', `停留 ${Math.ceil(A + H - t)}`,
                     '輕輕停住，感受身體很平靜',
                     '肩膀放輕鬆喔～',
                     'bg-gradient-to-tr from-violet-400 via-indigo-400 to-sky-300'
                 );
             } else {
-                // 6~10秒：吐氣
-                if (prevTimer < 6) playPositiveSound('E5');
-                const p = 1 - (t - 6) / 4;
+                if (prevTimer < A + H) playPositiveSound('E5');
+                const p = 1 - (t - A - H) / E;
                 updateBreatheVisuals(
-                    1 + p * 0.55, '🌬️', `吐氣 ${Math.ceil(10 - t)}`,
+                    1 + p * 0.55, '🌬️', `吐氣 ${Math.ceil(cycle - t)}`,
                     '用嘴巴慢慢把氣吐出來',
                     '把煩躁通通吹走囉～',
                     'bg-gradient-to-tr from-sky-400 via-indigo-300 to-teal-300'
                 );
             }
 
-            // 每完成一個 10 秒循環記一次
-            if (prevTimer > t && prevTimer > 9) {
+            // 每完成一個循環記一次
+            if (prevTimer > t && prevTimer > cycle - 1) {
                 recordBreathSuccess();
             }
 
@@ -1408,6 +1462,8 @@
 
         window.onload = function () {
             resizeGoNoGoCanvas();
+            renderBreatheSec();
+            resetBreatheTouch();
             requestAnimationFrame(renderGoNoGoLoop);
         };
     </script>
