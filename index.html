@@ -1724,10 +1724,10 @@
             medium: { green: [2000, 4500], red: [2000, 3500] },
             fast:   { green: [1200, 3000], red: [1500, 3000] }
         };
-        const TR_YELLOW_MS = 1200, TR_GRACE_MS = 600, TR_MOVE_PER_SEC = 0.09;
+        const TR_YELLOW_MS = 1200, TR_GRACE_MS = 250, TR_HOP = 0.025, TR_HOP_GAP = 200;
         const trState = {
             speed: ['slow', 'medium', 'fast'].includes(loadPref('trLevel', 'medium')) ? loadPref('trLevel', 'medium') : 'medium',
-            running: false, holding: false, light: 'off', pos: 0, elapsed: 0,
+            running: false, holding: false, hopAt: 0, light: 'off', pos: 0, elapsed: 0,
             stops: 0, runs: 0, candy: 0, nextChange: 0, redSince: 0, penalized: false, heldAtRed: false, last: 0
         };
         function setTrafficLevel(s) {
@@ -1782,22 +1782,22 @@
             }
             const base = 'w-full max-w-2xl h-32 sm:h-40 rounded-3xl border-4 shadow-md flex items-center justify-center text-2xl sm:text-3xl font-black cursor-pointer select-none transition-colors ';
             if (trState.light === 'green') {
-                pad.className = base + (trState.holding ? 'bg-green-400 border-green-500 text-white' : 'bg-green-100 border-green-300 text-green-700');
-                pad.textContent = trState.holding ? '🐇 躡手躡腳…' : '👆 按住這裡，小兔往前走';
-                ins.textContent = '恐龍背對你：按住走！';
+                pad.className = base + 'bg-green-100 border-green-300 text-green-700 active:bg-green-300';
+                pad.textContent = '👆 點一下，小兔跳一下';
+                ins.textContent = '恐龍背對你：一直點，往前跳！';
             } else if (trState.light === 'yellow') {
                 pad.className = base + 'bg-yellow-100 border-yellow-300 text-yellow-700';
                 pad.textContent = '🤫 牠要轉頭了…';
-                ins.textContent = '恐龍「嗯？」：準備放手';
+                ins.textContent = '恐龍「嗯？」：準備停手';
             } else {
-                pad.className = base + (trState.holding ? 'bg-rose-200 border-rose-400 text-rose-700' : 'bg-slate-100 border-slate-300 text-slate-500');
-                pad.textContent = trState.holding ? '✋ 快放手！' : '🧊 定住了，牠沒看到你！';
-                ins.textContent = '恐龍轉頭了：手放開，不要動！';
+                pad.className = base + (trState.penalized ? 'bg-rose-200 border-rose-400 text-rose-700' : 'bg-slate-100 border-slate-300 text-slate-500');
+                pad.textContent = trState.penalized ? '😮 被看到了！' : '🧊 不要點，定住！';
+                ins.textContent = '恐龍轉頭了：手不要動！';
             }
         }
         function startTraffic() {
             hideResultCard('tr-result');
-            Object.assign(trState, { running: true, holding: false, pos: 0, elapsed: 0, stops: 0, runs: 0, candy: 0, last: performance.now() });
+            Object.assign(trState, { running: true, holding: false, hopAt: 0, pos: 0, elapsed: 0, stops: 0, runs: 0, candy: 0, last: performance.now() });
             renderTrCandies();
             ['tr-stops', 'tr-runs', 'tr-candy'].forEach(id => document.getElementById(id).textContent = 0);
             setTrLight('green', performance.now());
@@ -1814,8 +1814,8 @@
         function updateTrTurtle() {
             const t = document.getElementById('tr-turtle');
             t.style.left = `calc(${(trState.pos * 100).toFixed(2)}% - ${(trState.pos * 9).toFixed(2)}rem)`;
-            const moving = trState.running && trState.holding && trState.light !== 'red';
-            const hop = moving ? Math.abs(Math.sin(performance.now() / 120)) * 18 : 0;
+            const k = (performance.now() - trState.hopAt) / 220;
+            const hop = trState.running && k >= 0 && k < 1 ? Math.sin(k * Math.PI) * 26 : 0;
             t.style.transform = `translateY(${-hop}px) scaleX(-1)`;
         }
         function trafficLoop(now) {
@@ -1832,8 +1832,7 @@
                     setTrLight('green', now);
                 }
             }
-            if (trState.holding && (trState.light === 'green' || trState.light === 'yellow')) {
-                trState.pos = Math.min(1, trState.pos + dt * TR_MOVE_PER_SEC);
+            if (trState.candy < TR_CANDY_AT.length) {
                 while (trState.candy < TR_CANDY_AT.length && trState.pos >= TR_CANDY_AT[trState.candy]) {
                     const c = document.getElementById('tr-candy-' + trState.candy);
                     if (c) { c.style.opacity = '0'; c.style.transform = 'translateY(-40px) scale(1.6)'; }
@@ -1842,7 +1841,15 @@
                     playPositiveSound(['E5', 'G5', 'C6'][trState.candy - 1]);
                 }
             }
-            if (trState.light === 'red' && trState.holding && !trState.penalized && now - trState.redSince > TR_GRACE_MS) {
+            updateTrTurtle();
+            if (trState.pos >= 1) return finishTraffic();
+            requestAnimationFrame(trafficLoop);
+        }
+        function trHop() {
+            const now = performance.now();
+            if (!trState.running) return;
+            if (trState.light === 'red') {
+                if (now - trState.redSince < TR_GRACE_MS || trState.penalized) return;
                 trState.penalized = true;
                 trState.runs++;
                 document.getElementById('tr-runs').textContent = trState.runs;
@@ -1851,10 +1858,13 @@
                 const t = document.getElementById('tr-turtle');
                 t.classList.remove('animate-gentle-shake'); void t.offsetWidth; t.classList.add('animate-gentle-shake');
                 playGentleNudge();
+                renderTrPad();
+                return;
             }
-            updateTrTurtle();
-            if (trState.pos >= 1) return finishTraffic();
-            requestAnimationFrame(trafficLoop);
+            if (now - trState.hopAt < TR_HOP_GAP) return;
+            trState.hopAt = now;
+            trState.pos = Math.min(1, trState.pos + TR_HOP);
+            playPositiveSound('A4');
         }
         function finishTraffic() {
             const { stops, runs, elapsed } = trState;
@@ -1871,12 +1881,8 @@
             const pad = document.getElementById('tr-pad');
             pad.addEventListener('pointerdown', e => {
                 e.preventDefault(); ensureAudio();
-                if (!trState.running) return;
-                trState.holding = true; renderTrPad();
+                trHop();
             });
-            const up = () => { if (trState.holding) { trState.holding = false; renderTrPad(); } };
-            window.addEventListener('pointerup', up);
-            window.addEventListener('pointercancel', up);
         })();
 
         /* =====================================================================
