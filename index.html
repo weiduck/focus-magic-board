@@ -124,10 +124,10 @@
                     <span class="text-lg sm:text-2xl font-black text-slate-800">數字尋寶</span>
                     <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">照順序找出 1、2、3…</span>
                 </button>
-                <button id="home-card-rhythm" onclick="switchMode('rhythm')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-orange-100 to-rose-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
-                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🥁</span>
-                    <span class="text-lg sm:text-2xl font-black text-slate-800">節奏小鼓手</span>
-                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">星星滑進圈圈時，打大鼓</span>
+                <button id="home-card-rhythm" onclick="switchMode('rhythm')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-sky-100 to-violet-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
+                    <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🔔</span>
+                    <span class="text-lg sm:text-2xl font-black text-slate-800">音樂鈴鐺</span>
+                    <span class="hidden sm:block text-sm lg:text-base text-slate-600 font-medium">小熊敲一句、你敲一句，拼出一首歌</span>
                 </button>
                 <button id="home-card-memory" onclick="switchMode('memory')" class="home-card btn-tactile rounded-3xl bg-gradient-to-br from-emerald-100 to-lime-100 border-4 border-white p-3 sm:p-5 flex flex-col items-center justify-center text-center gap-1 sm:gap-2 min-h-0">
                     <span class="text-5xl sm:text-6xl lg:text-7xl leading-none">🐸</span>
@@ -263,22 +263,22 @@
 
 
         <!-- =========================================================
-             模式三：節奏小鼓手（音符滑進圈圈時打鼓：持續注意與時機控制）
+             模式三：音樂鈴鐺（聽一句、敲一句，拼出一首歌）
              ========================================================= -->
-        <section id="mode-rhythm" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-amber-50 via-orange-50 to-rose-100 border-4 border-white shadow-inner p-3 sm:p-5">
-            <h2 id="rh-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」，星星滑進圈圈時打大鼓 🥁</h2>
+        <section id="mode-rhythm" class="mode-panel hidden flex-1 flex flex-col items-center justify-between h-full min-h-0 relative rounded-3xl bg-gradient-to-b from-sky-50 via-violet-50 to-rose-100 border-4 border-white shadow-inner p-3 sm:p-5">
+            <h2 id="rh-instruction" class="text-xl sm:text-3xl font-black text-slate-800 text-center">按「開始」，聽小熊敲鈴鐺 🔔</h2>
             <div class="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-2 sm:gap-4">
-                <div class="w-full flex items-end justify-center gap-6 sm:gap-10 text-sm sm:text-lg font-bold text-slate-600">
+                <div class="flex items-center gap-4">
                     <div id="rh-bear" class="text-6xl sm:text-7xl leading-none select-none">🐻</div>
-                    <span>⭐ 打到 <span id="rh-hit" class="font-num text-emerald-600 text-xl sm:text-2xl">0</span> / <span id="rh-total" class="font-num">0</span></span>
-                    <span>🔥 連續 <span id="rh-combo" class="font-num text-orange-500 text-xl sm:text-2xl">0</span></span>
+                    <div class="bg-white/80 rounded-2xl border-2 border-violet-200 px-4 py-2 text-lg sm:text-2xl font-black text-slate-700">🎵 這首歌是：<span id="rh-title" class="inline-block text-violet-600">？？？</span></div>
                 </div>
-                <div id="rh-lane" class="relative w-full h-24 sm:h-32 rounded-full bg-gradient-to-r from-amber-100 via-white to-amber-100 border-4 border-orange-200 shadow-inner overflow-hidden">
-                    <div id="rh-ring" class="absolute top-1/2 w-20 h-20 sm:w-28 sm:h-28 rounded-full border-[6px] border-orange-500 bg-orange-100/60" style="left:14%;transform:translate(-50%,-50%)"></div>
-                    <div id="rh-judge" class="absolute font-black text-2xl sm:text-4xl pointer-events-none opacity-0" style="left:14%;top:2px"></div>
+                <div id="rh-sheet" class="flex flex-wrap gap-1.5 sm:gap-2 justify-center max-w-4xl min-h-[2.5rem]"></div>
+                <div class="flex items-center justify-center gap-6 text-sm sm:text-lg font-bold text-slate-600">
+                    <span>✅ 一次就對 <span id="rh-hit" class="font-num text-emerald-600">0</span></span>
+                    <span>第 <span id="rh-round" class="font-num">0</span> / <span id="rh-rounds" class="font-num">0</span> 句</span>
                 </div>
             </div>
-            <div id="rh-pad" class="w-full max-w-2xl h-28 sm:h-40 rounded-[2.5rem] bg-gradient-to-b from-amber-100 to-orange-200 border-8 border-orange-300 shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-black text-orange-800 cursor-pointer select-none" style="touch-action:none">🥁 打這裡</div>
+            <div id="rh-bells" class="grid grid-cols-6 gap-2 sm:gap-4 w-full max-w-4xl px-1"></div>
             <div id="rh-result" class="hidden absolute inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center p-4 z-10 rounded-3xl"></div>
         </section>
 
@@ -453,15 +453,15 @@
                 <div class="text-xs text-slate-500 px-1">卡住 6 秒，下一個數字會輕輕閃一下。</div>
             </div>
 
-            <!-- 模式三設定：節奏小鼓手 -->
+            <!-- 模式三設定：音樂鈴鐺 -->
             <div id="setting-group-rhythm" class="hidden space-y-2">
-                <div class="text-sm font-bold text-slate-500">🥁 節奏小鼓手：難度</div>
+                <div class="text-sm font-bold text-slate-500">🔔 音樂鈴鐺：難度</div>
                 <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 font-bold text-sm">
                     <button onclick="setRhLevel(1)" id="rh-level-1" class="py-2 rounded-xl">簡單</button>
                     <button onclick="setRhLevel(2)" id="rh-level-2" class="py-2 rounded-xl">標準</button>
                     <button onclick="setRhLevel(3)" id="rh-level-3" class="py-2 rounded-xl">挑戰</button>
                 </div>
-                <div class="text-xs text-slate-500 px-1">簡單：慢歌，一拍一顆星星。標準：快一點，加進「噠噠」快的兩下。挑戰：再快一點，還會滑來 🦔 刺蝟，刺蝟不能打。一首歌大約 20 秒，空打不扣分。</div>
+                <div class="text-xs text-slate-500 px-1">簡單：短歌，一句 3～4 個音，小熊敲時鈴鐺會亮。標準：長一點的歌，一句最多 7 個音。挑戰：同標準，但小熊敲時鈴鐺不亮，只能用耳朵聽。每句可以敲兩次；整首敲完才揭曉是哪首歌。</div>
             </div>
 
             <!-- 模式四設定 -->
@@ -2259,183 +2259,164 @@
         })();
 
         /* =====================================================================
-           4j. 模式三：節奏小鼓手（音符滑進圈圈時打鼓；持續注意＋時機控制）
+           4j. 模式三：音樂鈴鐺（聽一句、敲一句，拼出一首歌；聽覺專注＋聽覺工作記憶）
            ===================================================================== */
-        // 每小節 4 拍；數字是拍點，'x' 結尾代表刺蝟（不能打）
-        const RH_BARS = {
-            1: [[0, 1, 2, 3], [0, 2], [0, 1, 2], [0, 2, 3], [0, 1, 3], [1, 2, 3]],
-            2: [[0, 1, 2, 3], [0, 1, 1.5, 2, 3], [0, 0.5, 1, 2], [0, 1, 2, 2.5, 3], [0, 2, 2.5, 3], [0, 0.5, 1, 1.5, 2]],
-            3: [[0, 1, 1.5, 2, 3], [0, 0.5, 1, 2, 3], [0, 1, 2, 2.5, 3], [0, 0.5, 1, 1.5, 2, 3], [0, 1.5, 2, 3], [0, 0.5, 1.5, 2, 3]]
+        const BL_LABEL = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'So', A: 'La' };
+        const BL_NOTE = { C: 'C5', D: 'D5', E: 'E5', F: 'F5', G: 'G5', A: 'A5' };
+        const BL_COLOR = { C: 'from-rose-400 to-red-500', D: 'from-orange-300 to-orange-500', E: 'from-yellow-300 to-amber-400', F: 'from-lime-300 to-green-500', G: 'from-sky-300 to-blue-500', A: 'from-violet-300 to-purple-500' };
+        const BL_DOT = { C: 'bg-red-500', D: 'bg-orange-500', E: 'bg-amber-400', F: 'bg-green-500', G: 'bg-blue-500', A: 'bg-purple-500' };
+        // 都是公版兒歌，用 C 大調 Do～La 就能彈
+        const BL_SONGS = {
+            1: [{ title: '小星星', phrases: ['CCGG', 'AAG', 'FFEE', 'DDC'] },
+                { title: '瑪莉有隻小綿羊', phrases: ['EDCD', 'EEE', 'DDD', 'EGG', 'EDCD', 'EEE', 'EDD', 'EDC'] }],
+            2: [{ title: '兩隻老虎', phrases: ['CDEC', 'CDEC', 'EFG', 'EFG', 'GAGFEC', 'GAGFEC'] },
+                { title: '倫敦鐵橋垮下來', phrases: ['GAGFEFG', 'DEF', 'EFG', 'GAGFEFG', 'DGEC'] },
+                { title: '快樂頌', phrases: ['EEFG', 'GFED', 'CCDE', 'EDD', 'EEFG', 'GFED', 'CCDE', 'DCC'] }]
         };
-        const RH_LEVELS = {
-            1: { bpm: 84, travel: 2400, bars: 8, hog: 0 },
-            2: { bpm: 96, travel: 2100, bars: 8, hog: 0 },
-            3: { bpm: 100, travel: 1900, bars: 8, hog: 0.22 }
-        };
-        const RH_GREAT = 90, RH_OK = 170, RH_JUDGE_X = 14; // 判定毫秒、判定圈位置(%)
-        const rhState = { level: levelPref('rhLevel'), running: false, token: 0, notes: [], t0: 0, beatMs: 600, raf: 0, hit: 0, great: 0, miss: 0, hogHit: 0, combo: 0, best: 0, total: 0, nextTick: 0, ticks: 0 };
-        let rhDrum = null, rhTick = null;
+        const RH_LEVELS = { 1: { pool: 1, step: 620, light: true }, 2: { pool: 2, step: 540, light: true }, 3: { pool: 2, step: 540, light: false } };
+        const rhState = { level: levelPref('rhLevel'), running: false, token: 0, song: null, lastTitle: '', idx: 0, first: 0, listening: false, input: [], phrase: '', resolve: null };
+        let blSynth = null;
         function setRhLevel(n) {
             if (rhState.running) stopRhythm();
             rhState.level = n; savePref('rhLevel', n);
             markOption('rh-level-', [1, 2, 3], n); playPositiveSound('E5');
         }
-        function rhAudioOk() { return typeof Tone !== 'undefined' && soundEnabled && Tone.context.state === 'running'; }
-        function rhHit(note = 'C2') {
-            if (!rhAudioOk()) return;
-            if (!rhDrum) { rhDrum = new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 5, envelope: { attack: 0.001, decay: 0.35, sustain: 0 } }).toDestination(); rhDrum.volume.value = -2; }
-            try { rhDrum.triggerAttackRelease(note, 0.2); } catch (e) {}
-        }
-        // 伴奏：每拍一聲輕輕的木魚，小節第一拍高一點
-        function rhBeatTick(strong) {
-            if (!rhAudioOk()) return;
-            if (!rhTick) { rhTick = new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.001, decay: 0.08, sustain: 0, release: 0.05 } }).toDestination(); rhTick.volume.value = -20; }
-            try { rhTick.triggerAttackRelease(strong ? 'G5' : 'C5', 0.05); } catch (e) {}
-        }
-        const RH_MELODY = ['C5', 'D5', 'E5', 'G5', 'A5', 'G5', 'E5', 'D5'];
-        function rhMelody(i) { if (synthMarimba && rhAudioOk()) try { synthMarimba.triggerAttackRelease(RH_MELODY[i % RH_MELODY.length], '16n'); } catch (e) {} }
-
-        function rhBuildChart(level) {
-            const cfg = RH_LEVELS[level], pool = RH_BARS[level];
-            const notes = [];
-            for (let b = 0; b < cfg.bars; b++) {
-                const bar = b === 0 ? pool[0] : pool[randInt(pool.length)];
-                bar.forEach((beat, j) => {
-                    // 刺蝟：不放在第一小節、不連續兩個
-                    const prevHog = notes.length && notes[notes.length - 1].hog;
-                    const hog = b > 0 && !prevHog && Math.random() < cfg.hog;
-                    notes.push({ beat: b * 4 + beat, hog, done: false, el: null });
-                });
+        function blPlay(k, dur = '8n') {
+            if (typeof Tone === 'undefined' || !soundEnabled || Tone.context.state !== 'running') return;
+            if (!blSynth) {
+                blSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 0.015, decay: 0.25, sustain: 0.05, release: 0.6 } }).toDestination();
+                blSynth.volume.value = -4;
             }
-            return notes;
+            try { blSynth.triggerAttackRelease(BL_NOTE[k], dur); } catch (e) {}
+        }
+        function blBell(k) { return document.querySelector(`#rh-bells [data-k="${k}"]`); }
+        function blLight(k, ms = 320) {
+            const el = blBell(k); if (!el) return;
+            el.classList.add('ring-8', 'ring-white', 'brightness-125');
+            el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: ms });
+            setTimeout(() => el.classList.remove('ring-8', 'ring-white', 'brightness-125'), ms);
+        }
+        function renderBells() {
+            document.getElementById('rh-bells').innerHTML = Object.keys(BL_LABEL).map(k =>
+                `<button data-k="${k}" class="bl-bell btn-tactile aspect-square rounded-full bg-gradient-to-b ${BL_COLOR[k]} border-4 border-white shadow-lg flex flex-col items-center justify-center text-white font-black select-none transition" style="touch-action:none">
+                    <span class="text-2xl sm:text-4xl leading-none">🔔</span><span class="text-xl sm:text-3xl drop-shadow">${BL_LABEL[k]}</span></button>`).join('');
+            document.querySelectorAll('#rh-bells .bl-bell').forEach(el => el.addEventListener('pointerdown', e => { e.preventDefault(); handleBellTap(el.dataset.k); }));
+        }
+        // 樂譜：敲好的句子是彩色點點，正在敲的這句是灰色空格
+        function renderSheet() {
+            const { song, idx, input } = rhState;
+            const box = document.getElementById('rh-sheet');
+            if (!song) { box.innerHTML = ''; return; }
+            box.innerHTML = song.phrases.map((ph, i) => {
+                const dots = [...ph].map((k, j) => {
+                    const on = i < idx || (i === idx && j < input.length);
+                    return `<span class="inline-block w-3.5 h-3.5 sm:w-5 sm:h-5 rounded-full ${on ? BL_DOT[k] : (i === idx ? 'bg-slate-300' : 'bg-slate-200/60')}"></span>`;
+                }).join('');
+                return `<span class="inline-flex gap-1 px-2 py-1.5 rounded-xl ${i === idx ? 'bg-white border-2 border-amber-300' : 'bg-white/60'}">${dots}</span>`;
+            }).join('');
         }
         function setRhLabels() {
-            document.getElementById('rh-hit').textContent = rhState.hit;
-            document.getElementById('rh-total').textContent = rhState.total;
-            document.getElementById('rh-combo').textContent = rhState.combo;
+            document.getElementById('rh-hit').textContent = rhState.first;
+            document.getElementById('rh-round').textContent = Math.min(rhState.idx + 1, rhState.song ? rhState.song.phrases.length : 0);
+            document.getElementById('rh-rounds').textContent = rhState.song ? rhState.song.phrases.length : 0;
         }
-        function rhJudgeText(txt, cls) {
-            const el = document.getElementById('rh-judge');
-            el.textContent = txt; el.className = `absolute font-black text-2xl sm:text-4xl pointer-events-none ${cls}`;
-            el.animate([{ transform: 'translate(-50%,0) scale(0.6)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.15)', opacity: 1, offset: 0.3 }, { transform: 'translate(-50%,-26px) scale(1)', opacity: 0 }], { duration: 650, fill: 'forwards' });
-        }
-        function rhRing(color) {
-            const ring = document.getElementById('rh-ring');
-            ring.animate([{ boxShadow: `0 0 0 0 ${color}` }, { boxShadow: `0 0 0 22px transparent` }], { duration: 350 });
+        async function blDemo(ph, alive, step, light) {
+            for (const k of ph) {
+                if (!alive()) return;
+                blPlay(k); if (light) blLight(k, step * 0.7);
+                bounce(document.getElementById('rh-bear'));
+                await sleepMs(step);
+            }
         }
         async function startRhythm() {
             ensureAudio();
             hideResultCard('rh-result');
-            cancelAnimationFrame(rhState.raf);
             const token = ++rhState.token;
+            const alive = () => rhState.running && token === rhState.token;
             const cfg = RH_LEVELS[rhState.level];
-            const lane = document.getElementById('rh-lane');
-            lane.querySelectorAll('.rh-note').forEach(n => n.remove());
-            const notes = rhBuildChart(rhState.level);
-            notes.forEach(n => {
-                const el = document.createElement('div');
-                el.className = 'rh-note absolute top-1/2 flex items-center justify-center rounded-full select-none pointer-events-none ' +
-                    (n.hog ? 'w-14 h-14 sm:w-20 sm:h-20 text-4xl sm:text-6xl' : 'w-14 h-14 sm:w-20 sm:h-20 bg-gradient-to-b from-amber-300 to-orange-400 border-4 border-white shadow-md text-2xl sm:text-4xl');
-                el.textContent = n.hog ? '🦔' : '⭐';
-                el.style.left = '110%'; el.style.transform = 'translate(-50%,-50%)';
-                lane.appendChild(el); n.el = el;
-            });
-            const beatMs = 60000 / cfg.bpm;
-            Object.assign(rhState, { running: true, notes, beatMs, hit: 0, great: 0, miss: 0, hogHit: 0, combo: 0, best: 0, total: notes.filter(n => !n.hog).length, ticks: 0 });
-            // 預備 4 拍 + 音符要滑過來的時間
-            const lead = Math.ceil(cfg.travel / beatMs) * beatMs;
-            rhState.t0 = performance.now() + lead;
-            rhState.nextTick = rhState.t0 - Math.round(lead / beatMs) * beatMs;
-            setRhLabels(); updateDockPrimaryButton();
-            document.getElementById('rh-instruction').textContent = rhState.level === 3 ? '⭐ 滑進圈圈就打！🦔 刺蝟不要打' : '⭐ 星星滑進圈圈時，打大鼓！';
-            const endT = rhState.t0 + (notes[notes.length - 1].beat + 2) * beatMs;
-            const loop = () => {
-                if (!rhState.running || token !== rhState.token) return;
-                const now = performance.now();
-                // 伴奏拍子
-                while (now >= rhState.nextTick && rhState.nextTick <= endT - beatMs) {
-                    const k = Math.round((rhState.nextTick - rhState.t0) / beatMs);
-                    rhBeatTick(((k % 4) + 4) % 4 === 0);
-                    if (k < 0) document.getElementById('rh-instruction').textContent = `準備… ${-k}`;
-                    else if (k === 0) document.getElementById('rh-instruction').textContent = rhState.level === 3 ? '⭐ 滑進圈圈就打！🦔 刺蝟不要打' : '⭐ 星星滑進圈圈時，打大鼓！';
-                    rhState.nextTick += beatMs;
-                }
-                for (const n of rhState.notes) {
-                    if (n.done) continue;
-                    const t = rhState.t0 + n.beat * beatMs;
-                    const x = RH_JUDGE_X + (t - now) / cfg.travel * (100 - RH_JUDGE_X);
-                    n.el.style.left = x + '%';
-                    if (now - t > RH_OK) {
-                        n.done = true;
-                        if (n.hog) { n.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); }
-                        else {
-                            rhState.miss++; rhState.combo = 0; setRhLabels();
-                            n.el.animate([{ opacity: 0.8, filter: 'grayscale(1)' }, { opacity: 0, filter: 'grayscale(1)' }], { duration: 400, fill: 'forwards' });
-                            rhJudgeText('漏掉了', 'text-slate-400');
-                        }
+            const pool = BL_SONGS[cfg.pool].filter(sg => sg.title !== rhState.lastTitle);
+            const song = pool[randInt(pool.length)];
+            Object.assign(rhState, { running: true, song, lastTitle: song.title, idx: 0, first: 0, input: [], listening: false });
+            document.getElementById('rh-title').textContent = '？？？';
+            renderSheet(); setRhLabels(); updateDockPrimaryButton();
+            const ins = document.getElementById('rh-instruction');
+            ins.textContent = '🎵 小熊要敲一首歌，一句一句來…';
+            await sleepMs(1200);
+            for (let i = 0; i < song.phrases.length; i++) {
+                if (!alive()) return;
+                const ph = song.phrases[i];
+                rhState.idx = i; renderSheet(); setRhLabels();
+                let ok = false;
+                for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
+                    if (!alive()) return;
+                    rhState.listening = false; rhState.input = []; renderSheet();
+                    ins.textContent = attempt === 1 ? `👂 第 ${i + 1} 句：先聽小熊敲` : '👂 再聽一次，仔細聽';
+                    await sleepMs(500);
+                    await blDemo(ph, alive, cfg.step, cfg.light);
+                    if (!alive()) return;
+                    ins.textContent = `🙋 換你敲（${ph.length} 個音）`;
+                    rhState.phrase = ph; rhState.listening = true;
+                    ok = await new Promise(res => { rhState.resolve = res; });
+                    rhState.listening = false; rhState.resolve = null;
+                    if (!alive()) return;
+                    if (ok) {
+                        if (attempt === 1) rhState.first++;
+                        playPositiveSound('C6'); ins.textContent = attempt === 1 ? '✅ 一次就對！' : '✅ 這次對了！';
+                    } else if (attempt === 1) {
+                        playGentleNudge(); ins.textContent = '🤔 有一個音不一樣，再聽一次';
+                        await sleepMs(900);
+                    } else {
+                        playGentleNudge(); ins.textContent = '🐻 小熊敲給你看，記住喔';
+                        await sleepMs(600);
+                        await blDemo(ph, alive, cfg.step, true);
                     }
                 }
-                if (now > endT) { finishRhythm(); return; }
-                rhState.raf = requestAnimationFrame(loop);
-            };
-            rhState.raf = requestAnimationFrame(loop);
+                rhState.input = [...ph]; renderSheet(); setRhLabels();
+                await sleepMs(800);
+            }
+            if (!alive()) return;
+            // 揭曉：整首歌連起來彈一次
+            rhState.idx = song.phrases.length; renderSheet();
+            document.getElementById('rh-title').textContent = `《${song.title}》`;
+            document.getElementById('rh-title').animate([{ transform: 'scale(0.5)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 500 });
+            ins.textContent = `🎉 你們拼出了《${song.title}》！一起聽`;
+            for (const ph of song.phrases) {
+                for (let j = 0; j < ph.length; j++) {
+                    if (!alive()) return;
+                    const last = j === ph.length - 1;
+                    blPlay(ph[j], last ? '4n' : '8n'); blLight(ph[j], 300);
+                    await sleepMs(last ? 640 : 380);
+                }
+            }
+            if (alive()) finishRhythm();
         }
-        function handleRhTap() {
-            const pad = document.getElementById('rh-pad');
-            pad.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.96)' }, { transform: 'scale(1)' }], { duration: 120 });
-            if (!rhState.running) return;
-            ensureAudio();
-            const now = performance.now();
-            if (now < rhState.t0 - RH_OK) { rhHit('D2'); return; }
-            // 找最接近的未判定音符
-            let best = null, bestD = Infinity;
-            for (const n of rhState.notes) {
-                if (n.done) continue;
-                const d = Math.abs(now - (rhState.t0 + n.beat * rhState.beatMs));
-                if (d < bestD) { bestD = d; best = n; }
-            }
-            if (!best || bestD > RH_OK) { rhHit('D2'); return; } // 空打：只有鼓聲，不扣分
-            best.done = true;
-            if (best.hog) {
-                rhState.hogHit++; rhState.combo = 0; setRhLabels();
-                playGentleNudge();
-                rhJudgeText('哎唷！刺刺的', 'text-rose-500'); rhRing('rgba(244,63,94,.7)');
-                best.el.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(1.4) rotate(20deg)', opacity: 0 }], { duration: 350, fill: 'forwards' });
-                return;
-            }
-            rhHit('C2'); rhMelody(rhState.hit);
-            const great = bestD <= RH_GREAT;
-            rhState.hit++; if (great) rhState.great++;
-            rhState.combo++; rhState.best = Math.max(rhState.best, rhState.combo); setRhLabels();
-            rhJudgeText(great ? '好棒！' : '可以！', great ? 'text-amber-500' : 'text-sky-500');
-            rhRing(great ? 'rgba(251,191,36,.8)' : 'rgba(56,189,248,.7)');
-            bounce(document.getElementById('rh-bear'));
-            best.el.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-90%) scale(1.6)', opacity: 0 }], { duration: 300, fill: 'forwards' });
+        function handleBellTap(k) {
+            blPlay(k); blLight(k, 260);
+            if (!rhState.running || !rhState.listening) return;
+            const ph = rhState.phrase, i = rhState.input.length;
+            if (ph[i] !== k) { shakeEl(blBell(k)); rhState.listening = false; rhState.resolve && rhState.resolve(false); return; }
+            rhState.input.push(k); renderSheet();
+            if (rhState.input.length === ph.length) { rhState.listening = false; rhState.resolve && rhState.resolve(true); }
         }
         function bounce(el) { el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25) translateY(-6px)' }, { transform: 'scale(1)' }], { duration: 220 }); }
         function stopRhythm() {
-            rhState.running = false; rhState.token++;
-            cancelAnimationFrame(rhState.raf);
-            document.querySelectorAll('#rh-lane .rh-note').forEach(n => n.remove());
-            document.getElementById('rh-instruction').textContent = '按「開始」，星星滑進圈圈時打大鼓 🥁';
+            rhState.running = false; rhState.token++; rhState.listening = false;
+            if (rhState.resolve) { rhState.resolve(false); rhState.resolve = null; }
+            rhState.song = null; renderSheet(); setRhLabels();
+            document.getElementById('rh-title').textContent = '？？？';
+            document.getElementById('rh-instruction').textContent = '按「開始」，聽小熊敲鈴鐺 🔔';
             updateDockPrimaryButton();
         }
         function finishRhythm() {
-            const { hit, total, great, best, hogHit } = rhState;
-            rhState.running = false; cancelAnimationFrame(rhState.raf); updateDockPrimaryButton();
-            const pct = total ? hit / total : 0;
-            const hogLine = rhState.level === 3 ? `<br>🦔 不小心打到刺蝟 <strong class="font-num">${hogHit}</strong> 次` : '';
+            const { first, song } = rhState, n = song.phrases.length;
+            rhState.running = false; updateDockPrimaryButton();
             showResultCard('rh-result', {
-                emoji: '🥁', title: pct >= 0.9 && !hogHit ? '完美小鼓手！' : '打完一首了！',
-                body: `${total} 顆星星打到 <strong class="font-num text-2xl text-emerald-600">${hit}</strong> 顆（好棒 ${great}）<br>最高連續 <strong class="font-num">${best}</strong> 下${hogLine}`,
-                stars: pct >= 0.8 && hogHit <= 1 ? 2 : (pct >= 0.4 ? 1 : 0), again: startRhythm
+                emoji: '🔔', title: `拼出《${song.title}》了！`,
+                body: `${n} 句裡，一次就敲對 <strong class="font-num text-2xl text-emerald-600">${first}</strong> 句`,
+                stars: first >= n * 0.8 ? 2 : (first >= n * 0.4 ? 1 : 0), again: startRhythm
             });
         }
-        document.getElementById('rh-pad').addEventListener('pointerdown', e => { e.preventDefault(); handleRhTap(); });
-        document.addEventListener('keydown', e => {
-            if (currentMode !== 'rhythm' || e.repeat) return;
-            if (e.code === 'Space' || e.code === 'KeyF' || e.code === 'KeyJ') { e.preventDefault(); handleRhTap(); }
-        });
+        renderBells();
 
         function initExtraGames() {
             buildMemGrid();
