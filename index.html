@@ -1606,10 +1606,11 @@
             document.getElementById('mem-instruction').textContent = '按「開始」，看青蛙怎麼跳 🐸';
             updateDockPrimaryButton();
         }
-        async function playMemRound() {
+        async function playMemRound(replay = false) {
             const token = ++memState.token;
             memState.accepting = false;
-            const seq = [];
+            // 路線固定：答錯重看同一條；答對就沿用原路線，最後多接一步
+            const seq = (replay && memState.seq) ? memState.seq.slice(0, memState.len) : [];
             while (seq.length < memState.len) {
                 const n = Math.floor(Math.random() * 9);
                 if (n !== seq[seq.length - 1]) seq.push(n);
@@ -1648,9 +1649,9 @@
                     memState.best = Math.max(memState.best, memState.len);
                     memState.fails = 0;
                     addStars(1);
-                    document.getElementById('mem-instruction').textContent = '🎉 跳對了！再多一步';
+                    document.getElementById('mem-instruction').textContent = '🎉 跳對了！同一條路，再多一步';
                     memState.len = Math.min(9, memState.len + 1);
-                    setTimeout(() => memState.running && playMemRound(), 1200);
+                    setTimeout(() => memState.running && playMemRound(true), 1200);
                 }
             } else {
                 memState.accepting = false;
@@ -1667,8 +1668,8 @@
                         stars: best > 0 ? 1 : 0, again: startMemory
                     }), 1100);
                 } else {
-                    document.getElementById('mem-instruction').textContent = '沒關係，再看一次同樣的長度 💪';
-                    setTimeout(() => memState.running && playMemRound(), 1400);
+                    document.getElementById('mem-instruction').textContent = '沒關係，青蛙照剛才的路線再跳一次 💪';
+                    setTimeout(() => memState.running && playMemRound(true), 1400);
                 }
             }
         }
